@@ -1,4 +1,4 @@
-# track-layout — Topologie von Spielzeugbahnstrecken
+# einbahngleis — Topologie von Spielzeugbahnstrecken
 
 **Warum fährt man bei Spielzeugbahnen (Brio, Duplo, Lego) immer wieder vorwärts in eine Teilstrecke
 hinein, die man nicht mehr vorwärts verlassen kann?**
@@ -70,9 +70,9 @@ Gleisplan einen enthält).
 
 ## Deployment (GitHub Pages)
 
-Live: <https://wotzlaff.github.io/track-layout/> – wird bei jedem Push auf `main`
+Live: <https://wotzlaff.github.io/einbahngleis/> – wird bei jedem Push auf `main`
 über `.github/workflows/deploy.yml` gebaut und deployt (Pages-Quelle: GitHub Actions).
-`astro.config.mjs` setzt `site` und `base: '/track-layout'`, interne Links nutzen
+`astro.config.mjs` setzt `site` und `base: '/einbahngleis'`, interne Links nutzen
 `import.meta.env.BASE_URL`. Für eine Custom Domain `site`/`base` anpassen und die
 Domain unter Settings → Pages eintragen.
 
