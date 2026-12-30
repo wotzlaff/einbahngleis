@@ -71,6 +71,17 @@ interaktiven Visualisierungen. Leitidee: Eine Weiche verbindet niemals ihre beid
   und Asset unter `/einbahngleis/_astro/` prüfen.
 - Lokal unter Base testen: `npm run preview` serviert unter `/einbahngleis/`;
   `BASE_URL=http://localhost:4321/einbahngleis/ node scripts/shots.mjs`.
+- **Self-hosted Runner:** Jobs laufen auf `runs-on: [self-hosted, local]`
+  (Runner `einbahngleis-local` auf dieser Maschine, `~/actions-runner`, Start
+  mit `./run.sh` im selben Verzeichnis). Hintergrund: GitHub-gehostete Runner
+  waren bei der Einrichtung gestört (Runs hingen in der Queue). Zurueck zu
+  GitHub-gehostet: `runs-on` im Workflow wieder auf `ubuntu-latest` setzen.
+  **Sicherheit:** öffentliches Repo – der Runner führt Workflow-Code lokal aus;
+  Trigger sind bewusst auf `push` (main) + `workflow_dispatch` beschränkt
+  (beides erfordert Schreibrechte), keine `pull_request`-Trigger ergaenzen.
+  Der Runner arbeitet nur, solange die Maschine an und `run.sh` aktiv ist;
+  zum Entfernen: `~/actions-runner/config.sh remove` (Token via
+  `gh api -X POST repos/wotzlaff/einbahngleis/actions/runners/registration-token`).
 
 ## Git
 

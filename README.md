@@ -74,7 +74,11 @@ Live: <https://wotzlaff.github.io/einbahngleis/> – wird bei jedem Push auf `ma
 über `.github/workflows/deploy.yml` gebaut und deployt (Pages-Quelle: GitHub Actions).
 `astro.config.mjs` setzt `site` und `base: '/einbahngleis'`, interne Links nutzen
 `import.meta.env.BASE_URL`. Für eine Custom Domain `site`/`base` anpassen und die
-Domain unter Settings → Pages eintragen.
+Domain unter Settings → Pages eintragen. Die Jobs laufen derzeit auf einem
+**self-hosted Runner** dieser Maschine (`runs-on: [self-hosted, local]`,
+`~/actions-runner`), weil die GitHub-gehosteten Runner gestört waren – zurück
+wechseln: `runs-on: ubuntu-latest` im Workflow (Details und Sicherheitshinweis
+in `AGENTS.md`).
 
 ## Quellen zu den System-Maßen
 
