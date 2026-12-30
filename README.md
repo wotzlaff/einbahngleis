@@ -70,15 +70,16 @@ Gleisplan einen enthält).
 
 ## Deployment (GitHub Pages)
 
-Live: <https://wotzlaff.github.io/einbahngleis/> – wird bei jedem Push auf `main`
-über `.github/workflows/deploy.yml` gebaut und deployt (Pages-Quelle: GitHub Actions).
+Live: <https://wotzlaff.github.io/einbahngleis/> – aktuell per **Branch-Deployment**:
+`bash scripts/deploy-ghpages.sh` baut die Site und pusht `dist/` auf den
+`gh-pages`-Branch (Pages-Quelle: Branch, mit `.nojekyll` für `_astro/`).
+Der Actions-Workflow (`.github/workflows/deploy.yml.disabled`) ist vorerst
+geparkt, weil GitHub Actions bei der Einrichtung gestört war; Reaktivierung =
+Datei zurückbenennen + Pages-Quelle auf „GitHub Actions“ stellen. Details inkl.
+self-hosted Runner und Sicherheitshinweis in `AGENTS.md`.
 `astro.config.mjs` setzt `site` und `base: '/einbahngleis'`, interne Links nutzen
-`import.meta.env.BASE_URL`. Für eine Custom Domain `site`/`base` anpassen und die
-Domain unter Settings → Pages eintragen. Die Jobs laufen derzeit auf einem
-**self-hosted Runner** dieser Maschine (`runs-on: [self-hosted, local]`,
-`~/actions-runner`), weil die GitHub-gehosteten Runner gestört waren – zurück
-wechseln: `runs-on: ubuntu-latest` im Workflow (Details und Sicherheitshinweis
-in `AGENTS.md`).
+`import.meta.env.BASE_URL`. Für eine Custom Domain `site`/`base` anpassen und
+die Domain unter Settings → Pages eintragen.
 
 ## Quellen zu den System-Maßen
 

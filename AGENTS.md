@@ -60,28 +60,32 @@ interaktiven Visualisierungen. Leitidee: Eine Weiche verbindet niemals ihre beid
 
 ## Deployment (GitHub Pages)
 
-- Workflow `.github/workflows/deploy.yml` läuft bei Push auf `main` (und manuell):
-  `npm ci` → `npm run build` → Artifact `./dist` → `actions/deploy-pages`.
+- **Aktuell: Branch-Deployment.** Pages-Quelle ist der Branch `gh-pages`
+  (Root, `build_type=legacy`) mit `.nojekyll`, damit Jekyll das Asset-Verzeichnis
+  `_astro/` nicht ignoriert. Deployen mit `bash scripts/deploy-ghpages.sh`
+  (baut die Site und force-pusht `dist/` auf `gh-pages`; der Force-Push auf den
+  reinen Deploy-Branch ist Absicht). Live-URL:
+  <https://wotzlaff.github.io/einbahngleis/>.
 - `astro.config.mjs` setzt `site: 'https://wotzlaff.github.io'` und
-  `base: '/einbahngleis'`; Live-URL: <https://wotzlaff.github.io/einbahngleis/>.
+  `base: '/einbahngleis'`; interne Links über `BASE` (s. Konventionen).
   Bei Custom Domain oder Repo-Umbenennung beides anpassen.
-- Pages-Quelle im Repo ist „GitHub Actions“ (`build_type=workflow`).
-- Verifizieren nach Push: `gh run watch` (Workflow grün), dann
-  `curl -sI https://wotzlaff.github.io/einbahngleis/` (HTTP 200) plus Unterseite
-  und Asset unter `/einbahngleis/_astro/` prüfen.
+- **Actions-Workflow geparkt:** `.github/workflows/deploy.yml.disabled`
+  (Auto-Deploy bei Push; während der Einrichtung war GitHub Actions gestört,
+  Runs hingen in der Queue, auch der self-hosted Runner bekam keine Jobs).
+  Reaktivieren: Datei nach `deploy.yml` zurückbenennen, Pages-Quelle per API
+  auf `build_type=workflow` stellen und `runs-on` prüfen.
+- **Self-hosted Runner** `einbahngleis-local` (`~/actions-runner`, Start mit
+  `./run.sh`, Label `local`) ist registriert und online, aber ohne aktive
+  Workflows idle. **Sicherheit:** öffentliches Repo – der Runner führt
+  Workflow-Code lokal aus; beim Reaktivieren Trigger auf `push` (main) +
+  `workflow_dispatch` beschränken, keine `pull_request`-Trigger.
+  Entfernen: `~/actions-runner/config.sh remove`.
+- Verifizieren nach Deploy: `curl -sI https://wotzlaff.github.io/einbahngleis/`
+  (HTTP 200) plus Unterseite und Asset unter `/einbahngleis/_astro/` prüfen
+  (letzteres prüft, ob `.nojekyll` wirkt). Build-Status:
+  `gh api repos/wotzlaff/einbahngleis/pages/builds`.
 - Lokal unter Base testen: `npm run preview` serviert unter `/einbahngleis/`;
   `BASE_URL=http://localhost:4321/einbahngleis/ node scripts/shots.mjs`.
-- **Self-hosted Runner:** Jobs laufen auf `runs-on: [self-hosted, local]`
-  (Runner `einbahngleis-local` auf dieser Maschine, `~/actions-runner`, Start
-  mit `./run.sh` im selben Verzeichnis). Hintergrund: GitHub-gehostete Runner
-  waren bei der Einrichtung gestört (Runs hingen in der Queue). Zurueck zu
-  GitHub-gehostet: `runs-on` im Workflow wieder auf `ubuntu-latest` setzen.
-  **Sicherheit:** öffentliches Repo – der Runner führt Workflow-Code lokal aus;
-  Trigger sind bewusst auf `push` (main) + `workflow_dispatch` beschränkt
-  (beides erfordert Schreibrechte), keine `pull_request`-Trigger ergaenzen.
-  Der Runner arbeitet nur, solange die Maschine an und `run.sh` aktiv ist;
-  zum Entfernen: `~/actions-runner/config.sh remove` (Token via
-  `gh api -X POST repos/wotzlaff/einbahngleis/actions/runners/registration-token`).
 
 ## Git
 
