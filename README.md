@@ -76,7 +76,7 @@ Live: <https://wotzlaff.github.io/einbahngleis/> – aktuell per **Branch-Deploy
 Der Actions-Workflow (`.github/workflows/deploy.yml.disabled`) ist vorerst
 geparkt, weil GitHub Actions bei der Einrichtung gestört war; Reaktivierung =
 Datei zurückbenennen + Pages-Quelle auf „GitHub Actions“ stellen. Details inkl.
-self-hosted Runner und Sicherheitshinweis in `AGENTS.md`.
+Reaktivierung und Sicherheitshinweis in `AGENTS.md`.
 `astro.config.mjs` setzt `site` und `base: '/einbahngleis'`, interne Links nutzen
 `import.meta.env.BASE_URL`. Für eine Custom Domain `site`/`base` anpassen und
 die Domain unter Settings → Pages eintragen.

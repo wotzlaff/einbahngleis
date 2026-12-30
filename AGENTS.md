@@ -74,12 +74,16 @@ interaktiven Visualisierungen. Leitidee: Eine Weiche verbindet niemals ihre beid
   Runs hingen in der Queue, auch der self-hosted Runner bekam keine Jobs).
   Reaktivieren: Datei nach `deploy.yml` zurückbenennen, Pages-Quelle per API
   auf `build_type=workflow` stellen und `runs-on` prüfen.
-- **Self-hosted Runner** `einbahngleis-local` (`~/actions-runner`, Start mit
-  `./run.sh`, Label `local`) ist registriert und online, aber ohne aktive
-  Workflows idle. **Sicherheit:** öffentliches Repo – der Runner führt
-  Workflow-Code lokal aus; beim Reaktivieren Trigger auf `push` (main) +
-  `workflow_dispatch` beschränken, keine `pull_request`-Trigger.
-  Entfernen: `~/actions-runner/config.sh remove`.
+- **Self-hosted Runner entfernt:** `einbahngleis-local` lief während der
+  Actions-Störung auf dieser Maschine (`~/actions-runner`), ist inzwischen
+  gestoppt und abgemeldet – für Branch-Deployment nicht nötig. Falls Actions
+  reaktiviert wird: entweder `runs-on: ubuntu-latest` setzen oder Runner neu
+  registrieren (Token via
+  `gh api -X POST repos/wotzlaff/einbahngleis/actions/runners/registration-token`,
+  dann `~/actions-runner/config.sh`). **Sicherheit** bei selbst gehosteten
+  Runnern im öffentlichen Repo: Workflow-Code läuft lokal aus; Trigger auf
+  `push` (main) + `workflow_dispatch` beschränken, keine
+  `pull_request`-Trigger.
 - Verifizieren nach Deploy: `curl -sI https://wotzlaff.github.io/einbahngleis/`
   (HTTP 200) plus Unterseite und Asset unter `/einbahngleis/_astro/` prüfen
   (letzteres prüft, ob `.nojekyll` wirkt). Build-Status:
