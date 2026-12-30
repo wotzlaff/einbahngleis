@@ -1,0 +1,18 @@
+{
+  "name": "track-layout",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Topologie von Spielzeugbahnstrecken: Warum man vorwärts in Teilstrecken hineinfährt, die man nicht mehr vorwärts verlassen kann. Markdown-Erklärungen (docs/) plus Astro-Seite mit visuellen Erklärungen.",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview"
+  },
+  "dependencies": {
+    "astro": "^7.5.5"
+  },
+  "devDependencies": {
+    "puppeteer-core": "^26.3.0"
+  }
+}

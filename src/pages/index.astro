@@ -1,0 +1,129 @@
+---
+import Base from '../layouts/Base.astro';
+---
+<Base
+  title="Start"
+  description="Warum fährt man bei Spielzeugbahnen (Brio, Duplo, Lego) vorwärts in Teilstrecken hinein, die man nicht mehr vorwärts verlassen kann? Einfache Erklärung, Graphentheorie und interaktive Demo."
+>
+  <h1>Warum fährt man bei Spielzeugbahnen in Fallen hinein?</h1>
+  <p class="lead">
+    Brio, Duplo, Lego: Man baut eine Strecke, schickt die Bahn <strong>nur vorwärts</strong> los — und irgendwann
+    fährt sie in eine Teilstrecke hinein, aus der es vorwärts kein Herauskommen mehr gibt.
+    Die Bahn entgleist, oder man muss von Hand zurücksetzen. Das liegt nicht am Geschick beim Bauen,
+    sondern an der Topologie des Gleisgraphen.
+  </p>
+
+  <div class="grid-2">
+    <figure>
+      <svg viewBox="0 0 640 440" role="img" aria-label="Wendeschleife an einer Weiche: hinein über Ast B, Rückkehr über Ast C, Entgleisung">
+        <defs>
+          <marker id="arr-ok" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M 0 0 L 10 5 L 0 10 z" fill="var(--ok)"></path>
+          </marker>
+          <marker id="arr-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M 0 0 L 10 5 L 0 10 z" fill="var(--amber)"></path>
+          </marker>
+        </defs>
+        <!-- Gleise: Stiel a (von unten), rechter Bogen b, linker Bogen c -->
+        <path class="track" d="M 320 400 L 320 300"></path>
+        <path class="track" d="M 320 300 C 416 228 440 60 320 60"></path>
+        <path class="track" d="M 320 60 C 200 60 224 228 320 300"></path>
+        <!-- Kantenbeschriftung -->
+        <text class="lbl-muted" x="334" y="372">a (Stiel)</text>
+        <text class="lbl-muted" x="414" y="158">b</text>
+        <text class="lbl-muted" x="212" y="196" text-anchor="end">c</text>
+        <!-- Ecken -->
+        <text class="lbl-ok" x="296" y="404" text-anchor="end">Ausgang E</text>
+        <text class="lbl" x="320" y="44" text-anchor="middle">Stoß T</text>
+        <circle cx="320" cy="400" r="5.5" fill="var(--ok)"></circle>
+        <circle cx="320" cy="60" r="4.5" fill="var(--track)"></circle>
+        <circle cx="320" cy="300" r="7" fill="var(--track)"></circle>
+        <text class="lbl" x="348" y="306">Weiche v</text>
+        <!-- Ports an der Weiche -->
+        <text class="lbl-accent" x="340" y="326">A</text>
+        <text class="lbl-accent" x="354" y="275" text-anchor="middle">B</text>
+        <text class="lbl-accent" x="286" y="275" text-anchor="middle">C</text>
+        <!-- Zunge: gestellt auf B -->
+        <line class="blade" x1="320" y1="300" x2="339" y2="286"></line>
+        <!-- 1: hinein über A und B (Spitzfahrt) -->
+        <path class="arrow-ok" d="M 306 392 L 306 312" marker-end="url(#arr-ok)"></path>
+        <path class="arrow-ok" d="M 393 195 L 397 115" marker-end="url(#arr-ok)"></path>
+        <text class="lbl-ok" x="296" y="320" text-anchor="end">1 · hinein: Spitzfahrt A→B</text>
+        <!-- 2: Rückkehr über C -->
+        <path d="M 245 115 L 247 195" fill="none" stroke="var(--amber)" stroke-width="2.5" marker-end="url(#arr-amber)"></path>
+        <text x="232" y="158" text-anchor="end" class="lbl" fill="var(--amber)" font-weight="600">2 · Rückkehr über Ast C</text>
+        <!-- 3: Entgleisung an der Weiche -->
+        <path d="M 307 287 L 333 313 M 333 287 L 307 313" stroke="var(--danger)" stroke-width="5" stroke-linecap="round"></path>
+        <text class="lbl-danger" x="320" y="432" text-anchor="middle">3 · gestellt auf B: von C kommend kein Übergang → Entgleisung</text>
+        <!-- Zug -->
+        <g transform="translate(320 352) rotate(-90)">
+          <rect x="-11" y="-7" width="22" height="13" rx="3" fill="var(--accent)"></rect>
+          <circle cx="-6" cy="8" r="3" fill="var(--text)"></circle>
+          <circle cx="6" cy="8" r="3" fill="var(--text)"></circle>
+        </g>
+      </svg>
+      <figcaption>
+        Die Wendeschleife an genau einer starren Weiche: hinein über Ast B, zurück über Ast C —
+        und <strong>Ast ↔ Ast existiert bei keiner Weiche</strong>. Für jede Stellung eine Falle.
+      </figcaption>
+    </figure>
+
+    <div>
+      <div class="panel">
+        <h3 style="margin-top:0">Die kurze Antwort</h3>
+        <p>
+          Eine Weiche verbindet <strong>niemals ihre beiden Äste</strong> miteinander, und Vorwärtsfahren ist <strong>deterministisch</strong>: Während der Fahrt gibt es keine Wahl, nur Folge.
+          Wer im Erreichbarkeitsgraphen in einen Bereich einfährt, dessen Ausgänge alle „stromaufwärts“ zeigen,
+          kommt vorwärts nie wieder heraus.
+        </p>
+        <ul>
+          <li><strong>Determinismus:</strong> Die „Wahl“ wurde beim Stellen der Weichen vor der Fahrt getroffen.</li>
+          <li><strong>Ast-zu-Ast-Verbot:</strong> Wurzel ↔ geschalteter Ast geht; Ast ↔ Ast nie.</li>
+          <li><strong>Nur stromabwärts:</strong> Kreise zusammengefasst bleibt ein DAG — Pfade laufen nur bergab.</li>
+        </ul>
+      </div>
+      <div class="toolbar">
+        <a class="btn primary" href="/demo/">Interaktive Demo</a>
+        <a class="btn" href="/erklaerung/">Einfache Erklärung</a>
+        <a class="btn" href="/zustandsgraph/">Zustandsgraph</a>
+      </div>
+    </div>
+  </div>
+
+  <h2>Die Erklärungen</h2>
+  <div class="cards">
+    <a class="card" href="/erklaerung/">
+      <h3>Einfache Erklärung</h3>
+      <p>Vier Punkte ohne schwere Graphentheorie: Determinismus, Ast-zu-Ast-Verbot, nur stromabwärts — und die Standardfallen.</p>
+    </a>
+    <a class="card" href="/demo/">
+      <h3>Interaktive Demo</h3>
+      <p>Weichen anklicken, Zug starten, zusehen: Wendeschleife (starr/Feder), Überholgleis, Baum. Die Engine rechnet die Fahrt live.</p>
+    </a>
+    <a class="card" href="/zustandsgraph/">
+      <h3>Zustandsgraph</h3>
+      <p>Der funktionale Graph der gerichteten Gleisstücke: Senken, Kreise, und warum der Kreis im Gleisplan im Zustandsgraphen „zerrissen“ ist.</p>
+    </a>
+    <a class="card" href="/saetze/">
+      <h3>Sätze</h3>
+      <p>Wald-Satz, Ast-zu-Ast-Verbot, Ballon-Satz, Winkelsumme ±360° — mit Beweisskizzen.</p>
+    </a>
+    <a class="card" href="/docs/">
+      <h3>Docs (Markdown)</h3>
+      <p>Die ausführlichen mathematischen Erklärungen als Markdown — im Repo unter <code>docs/</code>, hier gerendert.</p>
+    </a>
+    <a class="card" href="/docs/07-bauregeln/">
+      <h3>Bauregeln</h3>
+      <p>Sieben Faustregeln aus den Sätzen: Wendeschleifen brauchen zwei Weichen oder eine Federweiche …</p>
+    </a>
+  </div>
+
+  <h2>Für Mathematikerinnen und Mathematiker</h2>
+  <p>
+    Das Modell: endlicher Gleisgraph, Zustände = gerichtete Kanten (2|E| Stück), Übergang δ als partielle Funktion —
+    ein <strong>funktionaler Graph</strong>. Daraus folgen Satz 0 (jede Fahrt endet oder wird schließlich periodisch),
+    der Wald-Satz, das Ast-zu-Ast-Verbot und die Charakterisierung geschlossener Fahrten.
+    Alles mit Definitionen und Beweisen in <a href="/docs/">docs/</a> (Markdown, im Repo unter <code>docs/</code>).
+    Verbindungen zur Knotentheorie (Transition Systems, Circuit Decomposition) in <a href="/docs/08-ausblick/">Ausblick</a>.
+  </p>
+</Base>

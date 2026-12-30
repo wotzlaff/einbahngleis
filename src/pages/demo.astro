@@ -1,0 +1,490 @@
+---
+import Base from '../layouts/Base.astro';
+---
+<Base
+  title="Demo"
+  description="Interaktive Demo: Weichen umstellen, Zug starten und zusehen, wie die deterministische Fahrt durch den Gleisgraphen läuft — Wendeschleife, Überholgleis, Baum."
+>
+  <h1>Interaktive Demo</h1>
+  <p class="lead">
+    Weichen im Bild anklicken, Startzustand wählen, <strong>Fahrt starten</strong>. Die Engine
+    (<code>src/lib/engine.ts</code>) rechnet die Fahrt live nach dem Modell aus <a href="/docs/02-modell/">docs/02</a>: Zustände = gerichtete Gleisstücke, Übergang δ je nach Eckentyp und Weichenstellung.
+  </p>
+
+  <div class="toolbar" id="layout-btns"></div>
+  <p class="muted" id="layout-desc"></p>
+
+  <div class="toolbar">
+    <span class="kbd-hint">Start:</span>
+    <span id="start-btns" style="display:inline-flex;flex-wrap:wrap;gap:0.4rem"></span>
+  </div>
+  <div class="toolbar">
+    <button class="btn primary" id="btn-run" type="button">Fahrt starten</button>
+    <button class="btn" id="btn-reset" type="button">Zurücksetzen</button>
+    <label class="kbd-hint" style="display:inline-flex;align-items:center;gap:0.35rem">
+      <input type="checkbox" id="opt-spring" /> Alle Weichen als Federweichen (auffahrbar)
+    </label>
+  </div>
+
+  <figure>
+    <svg id="canvas" viewBox="0 0 560 400" role="img" aria-label="Gleisplan mit Zug"></svg>
+    <div class="chips" id="chips"></div>
+    <div class="status" id="status">Bereit.</div>
+    <figcaption>
+      Blau markiert ist die gerade befahrene Kante, die Zunge der Weiche zeigt die Stellung.
+      Die Chips zeigen die Zustandsfolge (gerichtete Kanten), das Ende der Fahrt.
+    </figcaption>
+  </figure>
+
+  <h2>Was man hier beobachten kann</h2>
+  <ul>
+    <li>
+      <strong>Wendeschleife (Ballon):</strong> Bei starrer Weiche entgleist die Fahrt bei der Rückkehr an der Weiche —
+      für Stellung B wie C (Ballon-Satz). Als Federweiche kippt sie um, die Fahrt verlässt die Schleife über die Wurzel,
+      und die nächste Fahrt umrundet sie in der anderen Richtung.
+    </li>
+    <li>
+      <strong>Überholgleis:</strong> Nur wenn beide Weichen auf denselben Pfad stehen, gelingt die Durchfahrt.
+      Bei Mismatch entgleist die Fahrt an der fernen Weiche — der Zwischenbereich ist dann eine Falle.
+    </li>
+    <li>
+      <strong>Baum:</strong> Jede Fahrt endet am Puffer, am Ausgang oder an einer falsch gestellten starren Weiche
+      (Wald-Satz). Auffahren im geschalteten Ast ist erlaubt — probieren Sie „←t1“ bei Stellung B.
+    </li>
+  </ul>
+  <p>
+    Der zugehörige <a href="/zustandsgraph/">Zustandsgraph</a> der Wendeschleife zeigt, warum der Kreis im Gleisplan
+    im Zustandsgraphen „zerrissen“ ist. Sätze und Beweise: <a href="/saetze/">Sätze</a> und <a href="/docs/06-saetze/">docs/06</a>.
+  </p>
+</Base>
+
+<script>
+  import {
+    ride,
+    stateLabel,
+    vertexById,
+    type LayoutDef,
+    type Settings,
+    type State,
+    type Ride,
+  } from '../lib/engine';
+  import { layouts } from '../lib/layouts';
+
+  const SVGNS = 'http://www.w3.org/2000/svg';
+  const canvas = document.getElementById('canvas') as unknown as SVGSVGElement;
+  const statusEl = document.getElementById('status') as HTMLDivElement;
+  const chipsEl = document.getElementById('chips') as HTMLDivElement;
+  const layoutBtns = document.getElementById('layout-btns') as HTMLDivElement;
+  const startBtns = document.getElementById('start-btns') as HTMLSpanElement;
+  const layoutDesc = document.getElementById('layout-desc') as HTMLParagraphElement;
+  const btnRun = document.getElementById('btn-run') as HTMLButtonElement;
+  const btnReset = document.getElementById('btn-reset') as HTMLButtonElement;
+  const optSpring = document.getElementById('opt-spring') as HTMLInputElement;
+
+  const SPEED = 260; // px/s
+  let layout: LayoutDef = layouts[0];
+  let settings: Settings = { ...layout.initialSettings };
+  let startIndex = 0;
+  let springAll = false;
+  let pathEls = new Map<string, SVGPathElement>();
+  let switchEls = new Map<string, { blade: SVGLineElement }>();
+  let train: SVGGElement | null = null;
+  let endMark: SVGGElement | null = null;
+  let raf = 0;
+  let animating = false;
+
+  function el<K extends keyof SVGElementTagNameMap>(name: K, attrs: Record<string, string>): SVGElementTagNameMap[K] {
+    const e = document.createElementNS(SVGNS, name);
+    for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v);
+    return e;
+  }
+
+  function springOverride(): Record<string, boolean> {
+    const o: Record<string, boolean> = {};
+    for (const v of layout.vertices) if (v.kind === 'switch') o[v.id] = springAll;
+    return o;
+  }
+
+  function portDir(vId: string, port: string): { x: number; y: number } {
+    const v = vertexById(layout, vId);
+    const e = layout.edges.find(
+      (ed) => (ed.a.vertex === vId && ed.a.port === port) || (ed.b.vertex === vId && ed.b.port === port),
+    );
+    if (!e) return { x: 0, y: -1 };
+    const p = pathEls.get(e.id)!;
+    const L = p.getTotalLength();
+    const pt = e.a.vertex === vId ? p.getPointAtLength(Math.min(26, L)) : p.getPointAtLength(Math.max(0, L - 26));
+    const dx = pt.x - v.x;
+    const dy = pt.y - v.y;
+    const len = Math.hypot(dx, dy) || 1;
+    return { x: dx / len, y: dy / len };
+  }
+
+  function addLabel(x: number, y: number, text: string, cls: string, anchor = 'middle') {
+    const t = el('text', { x: String(x), y: String(y), 'text-anchor': anchor, class: cls });
+    t.textContent = text;
+    canvas.appendChild(t);
+  }
+
+  function buildCanvas() {
+    cancelAnimationFrame(raf);
+    animating = false;
+    btnRun.disabled = false;
+    canvas.innerHTML = '';
+    canvas.setAttribute('viewBox', layout.viewBox);
+    pathEls = new Map();
+    switchEls = new Map();
+    endMark = null;
+
+    for (const e of layout.edges) {
+      const p = el('path', { d: e.d, class: 'track' });
+      canvas.appendChild(p);
+      pathEls.set(e.id, p);
+      const L = p.getTotalLength();
+      const mid = p.getPointAtLength(L / 2);
+      const m1 = p.getPointAtLength(Math.max(0, L / 2 - 2));
+      const m2 = p.getPointAtLength(Math.min(L, L / 2 + 2));
+      let nx = -(m2.y - m1.y);
+      let ny = m2.x - m1.x;
+      const nl = Math.hypot(nx, ny) || 1;
+      nx /= nl;
+      ny /= nl;
+      const [vx, vy, vw, vh] = layout.viewBox.split(' ').map(Number);
+      const cx = vx + vw / 2;
+      const cy = vy + vh / 2;
+      if ((mid.x - cx) * nx + (mid.y - cy) * ny < 0) {
+        nx = -nx;
+        ny = -ny;
+      }
+      addLabel(mid.x + nx * 16, mid.y + ny * 16 + 4, e.label ?? e.id, 'lbl-muted');
+    }
+
+    for (const v of layout.vertices) {
+      if (v.kind === 'joint') {
+        canvas.appendChild(el('circle', { cx: String(v.x), cy: String(v.y), r: '4.5', fill: 'var(--track)' }));
+      } else if (v.kind === 'buffer') {
+        const e = layout.edges.find((ed) => ed.a.vertex === v.id || ed.b.vertex === v.id)!;
+        const p = pathEls.get(e.id)!;
+        const L = p.getTotalLength();
+        const pt = e.a.vertex === v.id ? p.getPointAtLength(Math.min(20, L)) : p.getPointAtLength(Math.max(0, L - 20));
+        const dx = v.x - pt.x;
+        const dy = v.y - pt.y;
+        const len = Math.hypot(dx, dy) || 1;
+        const nx = -dy / len;
+        const ny = dx / len;
+        canvas.appendChild(
+          el('line', {
+            x1: String(v.x - nx * 13),
+            y1: String(v.y - ny * 13),
+            x2: String(v.x + nx * 13),
+            y2: String(v.y + ny * 13),
+            stroke: 'var(--danger)',
+            'stroke-width': '6',
+            'stroke-linecap': 'round',
+          }),
+        );
+        addLabel(v.x, v.y + 28, v.label ?? v.id, 'lbl-danger');
+      } else if (v.kind === 'exit') {
+        canvas.appendChild(el('circle', { cx: String(v.x), cy: String(v.y), r: '5.5', fill: 'var(--ok)' }));
+        addLabel(v.x, v.y + 28, v.label ?? v.id, 'lbl-ok');
+      } else if (v.kind === 'switch') {
+        const blade = el('line', { class: 'blade', x1: String(v.x), y1: String(v.y), x2: String(v.x), y2: String(v.y - 20) });
+        const hit = el('circle', { cx: String(v.x), cy: String(v.y), r: '17', class: 'switch-hit' });
+        hit.addEventListener('click', () => {
+          if (animating) return;
+          settings[v.id] = settings[v.id] === 'B' ? 'C' : 'B';
+          updateSwitches();
+          clearRide();
+        });
+        canvas.appendChild(blade);
+        canvas.appendChild(el('circle', { cx: String(v.x), cy: String(v.y), r: '6.5', fill: 'var(--track)' }));
+        canvas.appendChild(hit);
+        switchEls.set(v.id, { blade });
+        addLabel(v.x, v.y + 48, v.label ?? v.id, 'lbl');
+        for (const port of ['A', 'B', 'C']) {
+          const d = portDir(v.id, port);
+          addLabel(v.x + d.x * 34, v.y + d.y * 34 + 4, port, 'lbl-accent');
+        }
+      }
+    }
+
+    train = el('g', { 'pointer-events': 'none' });
+    train.appendChild(el('rect', { x: '-11', y: '-7', width: '22', height: '13', rx: '3', fill: 'var(--accent)' }));
+    train.appendChild(el('circle', { cx: '-6', cy: '8', r: '3', fill: 'var(--text)' }));
+    train.appendChild(el('circle', { cx: '6', cy: '8', r: '3', fill: 'var(--text)' }));
+    canvas.appendChild(train);
+    placeTrainAtStart();
+    updateSwitches();
+  }
+
+  function updateSwitches() {
+    for (const v of layout.vertices) {
+      if (v.kind !== 'switch') continue;
+      const els = switchEls.get(v.id);
+      if (!els) continue;
+      const setting = settings[v.id] ?? 'B';
+      const d = portDir(v.id, setting);
+      els.blade.setAttribute('x2', String(v.x + d.x * 24));
+      els.blade.setAttribute('y2', String(v.y + d.y * 24));
+    }
+  }
+
+  function positionTrain(st: State, t: number) {
+    if (!train) return;
+    const p = pathEls.get(st.edge);
+    if (!p) return;
+    const L = p.getTotalLength();
+    const s = st.dir === 0 ? t * L : (1 - t) * L;
+    const clamped = Math.max(0, Math.min(L, s));
+    const pt = p.getPointAtLength(clamped);
+    const p1 = p.getPointAtLength(Math.max(0, clamped - 3));
+    const p2 = p.getPointAtLength(Math.min(L, clamped + 3));
+    let ang = (Math.atan2(p2.y - p1.y, p2.x - p1.x) * 180) / Math.PI;
+    if (st.dir === 1) ang += 180;
+    train.setAttribute('transform', `translate(${pt.x} ${pt.y}) rotate(${ang})`);
+  }
+
+  function placeTrainAtStart() {
+    const s = layout.starts[startIndex];
+    positionTrain({ edge: s.edge, dir: s.dir }, 0);
+  }
+
+  function clearRide() {
+    cancelAnimationFrame(raf);
+    animating = false;
+    btnRun.disabled = false;
+    for (const p of pathEls.values()) p.setAttribute('class', 'track');
+    if (endMark) {
+      endMark.remove();
+      endMark = null;
+    }
+    chipsEl.innerHTML = '';
+    statusEl.className = 'status';
+    statusEl.textContent = 'Bereit. Weiche(n) stellen, Start wählen, „Fahrt starten“ klicken.';
+    placeTrainAtStart();
+  }
+
+  function showEndMark(r: Ride) {
+    if (!r.endVertex) return;
+    const v = vertexById(layout, r.endVertex);
+    const g = el('g', { 'pointer-events': 'none' });
+    if (r.end === 'exit') {
+      g.appendChild(el('circle', { cx: String(v.x), cy: String(v.y), r: '13', fill: 'none', stroke: 'var(--ok)', 'stroke-width': '3' }));
+      const t = el('text', { x: String(v.x), y: String(v.y + 5), 'text-anchor': 'middle', class: 'lbl-ok' });
+      t.textContent = '✓';
+      g.appendChild(t);
+    } else {
+      g.appendChild(
+        el('path', {
+          d: `M ${v.x - 11} ${v.y - 11} L ${v.x + 11} ${v.y + 11} M ${v.x + 11} ${v.y - 11} L ${v.x - 11} ${v.y + 11}`,
+          stroke: 'var(--danger)',
+          'stroke-width': '5',
+          'stroke-linecap': 'round',
+        }),
+      );
+    }
+    canvas.appendChild(g);
+    endMark = g;
+  }
+
+  function endText(r: Ride): { text: string; cls: string } {
+    const v = r.endVertex ? vertexById(layout, r.endVertex) : null;
+    const vlabel = v?.label ?? r.endVertex ?? '';
+    if (r.cycleStart !== undefined) {
+      const period = r.states.length - r.cycleStart;
+      return {
+        text: `Endlosfahrt: Ab Schritt ${r.cycleStart + 1} umrundet die Bahn dauerhaft einen Kreis der Länge ${period}. Sie kommt vorwärts nicht mehr heraus.`,
+        cls: 'status bad',
+      };
+    }
+    if (r.end === 'derail') {
+      const setting = settings[r.endVertex!];
+      let text = `Entgleisung an ${vlabel}: Ankunft über ${r.endPort === 'A' ? 'die Wurzel A' : `Ast ${r.endPort}`} bei Stellung ${setting}.`;
+      if (r.endPort !== 'A' && r.endPort !== setting) {
+        text += ' Auffahren vom nicht geschalteten Ast: Bei starrer Weiche gibt es hier keinen Übergang (Ast-zu-Ast-Verbot).';
+      }
+      return { text, cls: 'status bad' };
+    }
+    if (r.end === 'buffer') {
+      return { text: `${vlabel} erreicht — die Strecke endet hier. Vorwärts geht es nicht weiter (Sackgasse).`, cls: 'status bad' };
+    }
+    if (r.end === 'exit') {
+      let text = `${vlabel} erreicht — die Bahn hat die Anlage vorwärts verlassen. ✓`;
+      if (r.flips.length > 0) {
+        const f = r.flips.map((x) => `${vertexById(layout, x.vertex).label ?? x.vertex} auf ${x.to}`).join(', ');
+        text += ` Unterwegs gekippt: ${f}.`;
+      }
+      return { text, cls: 'status ok' };
+    }
+    return { text: 'Fahrt ohne Ende (Maximalschrittzahl erreicht).', cls: 'status' };
+  }
+
+  function renderChips(r: Ride) {
+    chipsEl.innerHTML = '';
+    r.states.forEach((s, i) => {
+      if (i > 0) {
+        const a = document.createElement('span');
+        a.className = 'chip-arrow';
+        a.textContent = '→';
+        chipsEl.appendChild(a);
+      }
+      const c = document.createElement('span');
+      c.className = 'chip';
+      c.textContent = stateLabel(layout, s);
+      chipsEl.appendChild(c);
+    });
+    const arrow = document.createElement('span');
+    arrow.className = 'chip-arrow';
+    arrow.textContent = '→';
+    chipsEl.appendChild(arrow);
+    const end = document.createElement('span');
+    if (r.cycleStart !== undefined) {
+      end.className = 'chip end-bad';
+      end.textContent = '↻ Kreis';
+    } else if (r.end === 'exit') {
+      end.className = 'chip end-ok';
+      end.textContent = '✓ Ausgang';
+    } else if (r.end === 'buffer') {
+      end.className = 'chip end-bad';
+      end.textContent = '⊥ Puffer';
+    } else {
+      end.className = 'chip end-bad';
+      end.textContent = '✗ Entgleisung';
+    }
+    chipsEl.appendChild(end);
+  }
+
+  function durOf(st: State): number {
+    const p = pathEls.get(st.edge)!;
+    return (p.getTotalLength() / SPEED) * 1000;
+  }
+
+  function animate(r: Ride) {
+    animating = true;
+    btnRun.disabled = true;
+    renderChips(r);
+    statusEl.className = 'status';
+    statusEl.textContent = 'Fahrt läuft …';
+    const seq = r.states;
+    let idx = 0;
+    let segStart: number | null = null;
+    let segDur = durOf(seq[0]);
+    let cycleAnnounced = false;
+
+    const finish = () => {
+      animating = false;
+      btnRun.disabled = false;
+      showEndMark(r);
+      const et = endText(r);
+      statusEl.className = et.cls;
+      statusEl.textContent = et.text;
+      const lastState = seq[seq.length - 1];
+      positionTrain(lastState, 1);
+      for (const p of pathEls.values()) p.setAttribute('class', 'track');
+      pathEls.get(lastState.edge)?.setAttribute('class', 'track active');
+    };
+
+    const frame = (ts: number) => {
+      if (!animating) return;
+      if (segStart === null) segStart = ts;
+      const t = Math.min(1, (ts - segStart) / segDur);
+      const st = seq[idx];
+      positionTrain(st, t);
+      for (const [id, p] of pathEls) p.setAttribute('class', id === st.edge ? 'track active' : 'track');
+      if (t >= 1) {
+        for (const f of r.flips) {
+          if (f.afterStep === idx) {
+            settings[f.vertex] = f.to;
+            updateSwitches();
+          }
+        }
+        idx++;
+        if (idx >= seq.length) {
+          if (r.cycleStart !== undefined) {
+            if (!cycleAnnounced) {
+              cycleAnnounced = true;
+              const et = endText(r);
+              statusEl.className = et.cls;
+              statusEl.textContent = et.text;
+            }
+            idx = r.cycleStart;
+          } else {
+            finish();
+            return;
+          }
+        }
+        segStart = ts;
+        segDur = durOf(seq[idx]);
+      }
+      raf = requestAnimationFrame(frame);
+    };
+    raf = requestAnimationFrame(frame);
+  }
+
+  function renderLayoutBtns() {
+    layoutBtns.innerHTML = '';
+    for (const l of layouts) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'btn' + (l.id === layout.id ? ' active' : '');
+      b.textContent = l.name;
+      b.addEventListener('click', () => {
+        if (animating) return;
+        layout = l;
+        settings = { ...l.initialSettings };
+        startIndex = 0;
+        layoutDesc.textContent = l.description;
+        renderLayoutBtns();
+        renderStartBtns();
+        buildCanvas();
+        clearRide();
+      });
+      layoutBtns.appendChild(b);
+    }
+  }
+
+  function renderStartBtns() {
+    startBtns.innerHTML = '';
+    layout.starts.forEach((s, i) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'btn' + (i === startIndex ? ' active' : '');
+      b.textContent = s.label;
+      b.addEventListener('click', () => {
+        if (animating) return;
+        startIndex = i;
+        renderStartBtns();
+        clearRide();
+      });
+      startBtns.appendChild(b);
+    });
+  }
+
+  btnRun.addEventListener('click', () => {
+    if (animating) return;
+    clearRide();
+    const start = layout.starts[startIndex];
+    const r = ride(layout, settings, { edge: start.edge, dir: start.dir }, { springOverride: springOverride() });
+    animate(r);
+  });
+
+  btnReset.addEventListener('click', () => {
+    if (animating) return;
+    settings = { ...layout.initialSettings };
+    startIndex = 0;
+    renderStartBtns();
+    updateSwitches();
+    clearRide();
+  });
+
+  optSpring.addEventListener('change', () => {
+    springAll = optSpring.checked;
+    if (!animating) clearRide();
+  });
+
+  layoutDesc.textContent = layout.description;
+  renderLayoutBtns();
+  renderStartBtns();
+  buildCanvas();
+  clearRide();
+</script>

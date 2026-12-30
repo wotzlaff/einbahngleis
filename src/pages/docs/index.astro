@@ -1,0 +1,27 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+
+const docs = (await getCollection('docs')).sort((a, b) => a.data.order - b.data.order);
+---
+<Base
+  title="Docs"
+  description="Die mathematischen Erklärungen als Markdown: Phänomen, Modell, einfache Erklärung, Graphentheorie, Weichentypen, Sätze, Bauregeln, Ausblick."
+>
+  <h1>Erklärungen als Markdown</h1>
+  <p class="lead">
+    Die ausführlichen mathematischen Erklärungen liegen im Repo unter <code>docs/</code> (reines Markdown,
+    auf jeder Git-Plattform lesbar) und werden hier als Seiten gerendert.
+  </p>
+  <ol>
+    {docs.map((d) => (
+      <li style="margin:0.5rem 0">
+        <a href={`/docs/${d.id}/`}><strong>{d.data.title}</strong></a>
+        {d.data.description ? <span class="muted"> — {d.data.description}</span> : null}
+      </li>
+    ))}
+  </ol>
+  <p class="muted">
+    Visuelle und interaktive Fassungen der Kernideen: <a href="/erklaerung/">Einfache Erklärung</a>, <a href="/demo/">Demo</a>, <a href="/zustandsgraph/">Zustandsgraph</a>, <a href="/saetze/">Sätze</a>.
+  </p>
+</Base>
