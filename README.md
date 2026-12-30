@@ -28,6 +28,7 @@ via `CHROMIUM`-, `BASE_URL`- und `SHOT_DIR`-Umgebungsvariablen).
 ## Repo-Struktur
 
 ```
+AGENTS.md                   Anweisungen für Coding-Agenten
 docs/                     Die Erklärungen als Markdown (kanonische Fassung, auch auf Git lesbar)
   01-phaenomen.md         Beobachtungen + präzise Frage (Was ist eine Falle?)
   02-modell.md            Gleisgraph, Zustände = gerichtete Kanten, Übergang δ, Satz 0 (Endlichkeit)
