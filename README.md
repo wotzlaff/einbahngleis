@@ -60,7 +60,7 @@ scripts/shots.mjs         Screenshot- und Interaktionstest (puppeteer-core + Chr
 - **Wald-Satz (Satz 1):** Ohne Kreis im Gleisgraphen endet jede Fahrt am Puffer oder an einer
   falsch gestellten starren Weiche.
 - **Winkelsumme (Satz 4):** Geschlossene Fahrten brauchen Winkelsumme ±360°; bei festen Bogenwinkeln
-  α ist das eine diophantische Bedingung: (n_L − n_R)·α = ±360° (Brio: α = 45°, also n_L − n_R = ±8).
+  α ist das eine diophantische Bedingung: (n_L − n_R)·α = ±360° (Brio: α = 45°, also ±8; Duplo: α = 30°, also ±12).
 - **Zustandsgraph:** funktionaler Graph (Ausgrad ≤ 1); Senken = Fahrtenden, Kreise = Endlosfahrten;
   SCC-Kondensation = DAG → „man fährt nur stromabwärts". Fallen findet man mit Tarjan in linearer Zeit.
 
@@ -80,6 +80,10 @@ Domain unter Settings → Pages eintragen.
 
 - Brio-Bögen: 45° pro Stück, acht Bögen pro Vollkreis — <https://woodenrailway.info/track/brio-track-guide>,
   <https://woodenrailway.info/track/track-math>
+- Duplo-Bögen: 30° pro Stück, zwölf Bögen pro Vollkreis; Gerade 128 mm (8 Noppen), Radius 256 mm —
+  <https://trackengineer.com/guides/plan-a-duplo-train-track/>, <https://trackplanner.io/en/track-systems/lego-duplo>
+- Duplo-Weichen: Handhebel, je nach Weiche nicht auffahrbar; falsches Stellen kann entgleisen —
+  <https://www.duplo-schienen.de/lego-duplo-weichen-regeln.html>
 - Lego R40-Bögen: 22,5° pro Stück, sechzehn Bögen pro Vollkreis —
   <https://transponderings.blog/2024/05/03/the-straight-the-curved-and-the-pointy-of-lego-compatible-train-track/>,
   <http://l-gauge.org/wiki/index.php/Reference_Track_Configurations>

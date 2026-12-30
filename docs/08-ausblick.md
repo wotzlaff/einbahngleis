@@ -21,7 +21,11 @@ Legt man an jeder Ecke eine feste **Transition** fest — eine Paarung der anlie
 ## Quellen zu den System-Maßen
 
 - Brio-Bögen: 45° pro Stück, acht Bögen pro Vollkreis (woodenrailway.info, „Track Guide“/„Track Math“).
+- Duplo-Bögen: 30° pro Stück, zwölf Bögen pro Vollkreis; Gerade 128 mm (8 Noppen), Bogenradius 256 mm (trackengineer.com, trackplanner.io).
+- Duplo-Weichen: Handhebel; nicht alle auffahrbar, falsches Stellen kann zur Entgleisung führen (duplo-schienen.de, „Einbauregeln für Weichen“).
 - Lego R40-Bögen: 22,5° pro Stück, sechzehn Bögen pro Vollkreis (u. a. transponderings.blog, l-gauge.org).
 - Auffahren gegen die Stellung bei Holzweichen (z. B. Brio) führt typischerweise zur Entgleisung (printedtracks.com, bensch.be).
+
+- Lesenswert zur Schließbedingung von Kreisen aus festen Stücken: „Is this Duplo train track under too much tension?“ (puzzling.stackexchange.com/questions/122232).
 
 Die vollständigen URLs stehen in der `README.md`.

@@ -36,11 +36,11 @@ Alle Sätze beziehen sich auf das Modell aus `docs/02-modell.md`: Gleisgraph G, 
 
 ## Satz 4 (Winkelsumme / Umlaufsatz)
 
-**Bei starrer Geometrie dreht jedes Bogenstück um einen festen Winkel α (Brio: 45° pro Bogen, acht Bögen pro Vollkreis; Lego R40: 22,5° pro Bogen, sechzehn Bögen pro Vollkreis), Geraden und Kreuzungen um 0. Jede geschlossene Fahrt in der Ebene hat Winkelsumme ±360° (Umlaufsatz). Für eine geschlossene Fahrt aus n_L Links- und n_R Rechtsbögen muss also gelten: (n_L − n_R) · α = ±360°.** Weichenfahrwege tragen eigene, stückfeste Winkel bei.
+**Bei starrer Geometrie dreht jedes Bogenstück um einen festen Winkel α (Brio: 45° pro Bogen, acht Bögen pro Vollkreis; Duplo: 30° pro Bogen, zwölf Bögen pro Vollkreis; Lego R40: 22,5° pro Bogen, sechzehn Bögen pro Vollkreis), Geraden und Kreuzungen um 0. Jede geschlossene Fahrt in der Ebene hat Winkelsumme ±360° (Umlaufsatz). Für eine geschlossene Fahrt aus n_L Links- und n_R Rechtsbögen muss also gelten: (n_L − n_R) · α = ±360°.** Weichenfahrwege tragen eigene, stückfeste Winkel bei.
 
 *Beweis.* Umlaufsatz für stückweise glatte ebene Kurven; die Drehwinkel addieren sich entlang der Fahrt. ∎
 
-**Bedeutung.** Das ist eine **diophantische Bedingung** an die Stückzahlen: Mit α = 45° etwa n_L − n_R = ±8 (acht Linksbögen; oder zehn links und zwei rechts; …). Nicht jeder abstrakte Kreis aus Satz 2 ist mit den vorhandenen Stücken auch **baubar** — zur Graphenbedingung kommt eine Einbettungsbedingung mit festen Winkeln und Längen hinzu (Rotationssystem mit Winkelzuweisung).
+**Bedeutung.** Das ist eine **diophantische Bedingung** an die Stückzahlen: Mit α = 45° etwa n_L − n_R = ±8 (acht Linksbögen; oder zehn links und zwei rechts; …), mit Duplo (α = 30°) entsprechend ±12 (zwölf Bögen pro Vollkreis). Dass ein Kreis aus festen Stücken manchmal nur „fast“ schließt und unter Spannung steht, ist genau diese Einbettungsbedingung in Aktion. Nicht jeder abstrakte Kreis aus Satz 2 ist mit den vorhandenen Stücken auch **baubar** — zur Graphenbedingung kommt eine Einbettungsbedingung mit festen Winkeln und Längen hinzu (Rotationssystem mit Winkelzuweisung).
 
 ## Satz 5 (Charakterisierung geschlossener Fahrten, kreuzungsfrei)
 
