@@ -16,14 +16,15 @@ export async function getStaticPaths() {
 
 const { entry, prev, next } = Astro.props;
 const { Content } = await render(entry);
+const BASE = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 ---
 <Base title={entry.data.title} description={entry.data.description}>
   <article class="prose">
     <Content />
   </article>
   <nav class="doc-nav">
-    <span>{prev ? <a href={`/docs/${prev.id}/`}>← {prev.data.title}</a> : null}</span>
-    <span><a href="/docs/">Übersicht</a></span>
-    <span>{next ? <a href={`/docs/${next.id}/`}>{next.data.title} →</a> : null}</span>
+    <span>{prev ? <a href={`${BASE}docs/${prev.id}/`}>← {prev.data.title}</a> : null}</span>
+    <span><a href={`${BASE}docs/`}>Übersicht</a></span>
+    <span>{next ? <a href={`${BASE}docs/${next.id}/`}>{next.data.title} →</a> : null}</span>
   </nav>
 </Base>

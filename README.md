@@ -68,6 +68,14 @@ Die interaktive Demo (`/demo`) rechnet genau dieses Modell live im Browser; `/zu
 Zustandsgraphen der Wendeschleife (6 Zustände, zwei Ketten in zwei Senken — kein Kreis, obwohl der
 Gleisplan einen enthält).
 
+## Deployment (GitHub Pages)
+
+Live: <https://wotzlaff.github.io/track-layout/> – wird bei jedem Push auf `main`
+über `.github/workflows/deploy.yml` gebaut und deployt (Pages-Quelle: GitHub Actions).
+`astro.config.mjs` setzt `site` und `base: '/track-layout'`, interne Links nutzen
+`import.meta.env.BASE_URL`. Für eine Custom Domain `site`/`base` anpassen und die
+Domain unter Settings → Pages eintragen.
+
 ## Quellen zu den System-Maßen
 
 - Brio-Bögen: 45° pro Stück, acht Bögen pro Vollkreis — <https://woodenrailway.info/track/brio-track-guide>,

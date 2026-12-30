@@ -3,6 +3,7 @@ import { getCollection } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 
 const docs = (await getCollection('docs')).sort((a, b) => a.data.order - b.data.order);
+const BASE = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 ---
 <Base
   title="Docs"
@@ -16,12 +17,12 @@ const docs = (await getCollection('docs')).sort((a, b) => a.data.order - b.data.
   <ol>
     {docs.map((d) => (
       <li style="margin:0.5rem 0">
-        <a href={`/docs/${d.id}/`}><strong>{d.data.title}</strong></a>
+        <a href={`${BASE}docs/${d.id}/`}><strong>{d.data.title}</strong></a>
         {d.data.description ? <span class="muted"> — {d.data.description}</span> : null}
       </li>
     ))}
   </ol>
   <p class="muted">
-    Visuelle und interaktive Fassungen der Kernideen: <a href="/erklaerung/">Einfache Erklärung</a>, <a href="/demo/">Demo</a>, <a href="/zustandsgraph/">Zustandsgraph</a>, <a href="/saetze/">Sätze</a>.
+    Visuelle und interaktive Fassungen der Kernideen: <a href={`${BASE}erklaerung/`}>Einfache Erklärung</a>, <a href={`${BASE}demo/`}>Demo</a>, <a href={`${BASE}zustandsgraph/`}>Zustandsgraph</a>, <a href={`${BASE}saetze/`}>Sätze</a>.
   </p>
 </Base>

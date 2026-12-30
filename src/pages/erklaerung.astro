@@ -1,5 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
+const BASE = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 ---
 <Base
   title="Einfache Erklärung"
@@ -8,7 +9,7 @@ import Base from '../layouts/Base.astro';
   <h1>Die einfache Erklärung</h1>
   <p class="lead">
     Graphentheorie ist nötig, um es <strong>präzise</strong> zu machen — zum <strong>Verstehen</strong> reichen vier Beobachtungen.
-    Die ausführliche Fassung steht in <a href="/docs/03-einfache-erklaerung/">docs/03</a>.
+    Die ausführliche Fassung steht in <a href={`${BASE}docs/03-einfache-erklaerung/`}>docs/03</a>.
   </p>
 
   <h2>1 · Die Weiche verbindet niemals Ast mit Ast</h2>
@@ -195,7 +196,7 @@ import Base from '../layouts/Base.astro';
   </div>
   <p class="muted">
     Dazu kommt die baumartige Anlage ohne Kreis: Jeder Weg endet an einem Blatt (Puffer) — der Wald-Satz
-    auf der <a href="/saetze/">Sätze-Seite</a>.
+    auf der <a href={`${BASE}saetze/`}>Sätze-Seite</a>.
   </p>
 
   <h2>Was hilft</h2>
@@ -206,9 +207,9 @@ import Base from '../layouts/Base.astro';
     <li><strong>Kreis einplanen:</strong> Ohne Kreis im Gleisgraphen endet jede Fahrt am Puffer.</li>
   </ul>
   <div class="toolbar">
-    <a class="btn primary" href="/demo/">Ausprobieren in der Demo</a>
-    <a class="btn" href="/docs/07-bauregeln/">Bauregeln (Docs)</a>
-    <a class="btn" href="/zustandsgraph/">Zum Zustandsgraphen</a>
+    <a class="btn primary" href={`${BASE}demo/`}>Ausprobieren in der Demo</a>
+    <a class="btn" href={`${BASE}docs/07-bauregeln/`}>Bauregeln (Docs)</a>
+    <a class="btn" href={`${BASE}zustandsgraph/`}>Zum Zustandsgraphen</a>
   </div>
 
   <script>

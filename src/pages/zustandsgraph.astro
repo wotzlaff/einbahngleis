@@ -1,5 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
+const BASE = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 ---
 <Base
   title="Zustandsgraph"
@@ -9,7 +10,7 @@ import Base from '../layouts/Base.astro';
   <p class="lead">
     Zum Layout und fester Weichenstellung bauen wir den <strong>Zustandsgraphen</strong> D: Knoten sind die
     2|E| gerichteten Gleisstücke (Zustände), Bogen x → y genau dann, wenn der Übergang δ(x) = y ist.
-    Weil δ eine partielle Funktion ist, hat jeder Knoten Ausgrad ≤ 1 — D ist ein <strong>funktionaler Graph</strong>. Details in <a href="/docs/04-graphentheorie/">docs/04</a>.
+    Weil δ eine partielle Funktion ist, hat jeder Knoten Ausgrad ≤ 1 — D ist ein <strong>funktionaler Graph</strong>. Details in <a href={`${BASE}docs/04-graphentheorie/`}>docs/04</a>.
   </p>
 
   <div class="grid-2">
@@ -60,10 +61,10 @@ import Base from '../layouts/Base.astro';
     <li><strong>Stellung C</strong> spiegelt das Bild (b ↔ c vertauscht) — umschaltbar oben.</li>
     <li>
       Bei <strong>Federweiche</strong> kippt v bei der Rückkehr um und die Fahrt verlässt die Schleife über die
-      Wurzel — das zeigt die <a href="/demo/">Demo</a>.
+      Wurzel — das zeigt die <a href={`${BASE}demo/`}>Demo</a>.
     </li>
     <li>
-      Fasst man starke Zusammenhangskomponenten zu Punkten zusammen (Kondensation), bleibt ein DAG: <strong>nur stromabwärts</strong> — siehe <a href="/erklaerung/">Erklärung</a>, Abschnitt 3.
+      Fasst man starke Zusammenhangskomponenten zu Punkten zusammen (Kondensation), bleibt ein DAG: <strong>nur stromabwärts</strong> — siehe <a href={`${BASE}erklaerung/`}>Erklärung</a>, Abschnitt 3.
     </li>
   </ul>
 
@@ -83,9 +84,9 @@ import Base from '../layouts/Base.astro';
   </table>
 
   <div class="toolbar">
-    <a class="btn primary" href="/demo/">Zur Demo</a>
-    <a class="btn" href="/docs/04-graphentheorie/">docs/04 (Graphentheorie)</a>
-    <a class="btn" href="/saetze/">Sätze</a>
+    <a class="btn primary" href={`${BASE}demo/`}>Zur Demo</a>
+    <a class="btn" href={`${BASE}docs/04-graphentheorie/`}>docs/04 (Graphentheorie)</a>
+    <a class="btn" href={`${BASE}saetze/`}>Sätze</a>
   </div>
 </Base>
 

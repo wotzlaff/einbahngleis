@@ -1,5 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
+const BASE = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 ---
 <Base
   title="Start"
@@ -83,36 +84,36 @@ import Base from '../layouts/Base.astro';
         </ul>
       </div>
       <div class="toolbar">
-        <a class="btn primary" href="/demo/">Interaktive Demo</a>
-        <a class="btn" href="/erklaerung/">Einfache Erklärung</a>
-        <a class="btn" href="/zustandsgraph/">Zustandsgraph</a>
+        <a class="btn primary" href={`${BASE}demo/`}>Interaktive Demo</a>
+        <a class="btn" href={`${BASE}erklaerung/`}>Einfache Erklärung</a>
+        <a class="btn" href={`${BASE}zustandsgraph/`}>Zustandsgraph</a>
       </div>
     </div>
   </div>
 
   <h2>Die Erklärungen</h2>
   <div class="cards">
-    <a class="card" href="/erklaerung/">
+    <a class="card" href={`${BASE}erklaerung/`}>
       <h3>Einfache Erklärung</h3>
       <p>Vier Punkte ohne schwere Graphentheorie: Determinismus, Ast-zu-Ast-Verbot, nur stromabwärts — und die Standardfallen.</p>
     </a>
-    <a class="card" href="/demo/">
+    <a class="card" href={`${BASE}demo/`}>
       <h3>Interaktive Demo</h3>
       <p>Weichen anklicken, Zug starten, zusehen: Wendeschleife (starr/Feder), Überholgleis, Baum. Die Engine rechnet die Fahrt live.</p>
     </a>
-    <a class="card" href="/zustandsgraph/">
+    <a class="card" href={`${BASE}zustandsgraph/`}>
       <h3>Zustandsgraph</h3>
       <p>Der funktionale Graph der gerichteten Gleisstücke: Senken, Kreise, und warum der Kreis im Gleisplan im Zustandsgraphen „zerrissen“ ist.</p>
     </a>
-    <a class="card" href="/saetze/">
+    <a class="card" href={`${BASE}saetze/`}>
       <h3>Sätze</h3>
       <p>Wald-Satz, Ast-zu-Ast-Verbot, Ballon-Satz, Winkelsumme ±360° — mit Beweisskizzen.</p>
     </a>
-    <a class="card" href="/docs/">
+    <a class="card" href={`${BASE}docs/`}>
       <h3>Docs (Markdown)</h3>
       <p>Die ausführlichen mathematischen Erklärungen als Markdown — im Repo unter <code>docs/</code>, hier gerendert.</p>
     </a>
-    <a class="card" href="/docs/07-bauregeln/">
+    <a class="card" href={`${BASE}docs/07-bauregeln/`}>
       <h3>Bauregeln</h3>
       <p>Sieben Faustregeln aus den Sätzen: Wendeschleifen brauchen zwei Weichen oder eine Federweiche …</p>
     </a>
@@ -123,7 +124,7 @@ import Base from '../layouts/Base.astro';
     Das Modell: endlicher Gleisgraph, Zustände = gerichtete Kanten (2|E| Stück), Übergang δ als partielle Funktion —
     ein <strong>funktionaler Graph</strong>. Daraus folgen Satz 0 (jede Fahrt endet oder wird schließlich periodisch),
     der Wald-Satz, das Ast-zu-Ast-Verbot und die Charakterisierung geschlossener Fahrten.
-    Alles mit Definitionen und Beweisen in <a href="/docs/">docs/</a> (Markdown, im Repo unter <code>docs/</code>).
-    Verbindungen zur Knotentheorie (Transition Systems, Circuit Decomposition) in <a href="/docs/08-ausblick/">Ausblick</a>.
+    Alles mit Definitionen und Beweisen in <a href={`${BASE}docs/`}>docs/</a> (Markdown, im Repo unter <code>docs/</code>).
+    Verbindungen zur Knotentheorie (Transition Systems, Circuit Decomposition) in <a href={`${BASE}docs/08-ausblick/`}>Ausblick</a>.
   </p>
 </Base>

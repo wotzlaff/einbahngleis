@@ -1,5 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
+const BASE = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 ---
 <Base
   title="Demo"
@@ -8,7 +9,7 @@ import Base from '../layouts/Base.astro';
   <h1>Interaktive Demo</h1>
   <p class="lead">
     Weichen im Bild anklicken, Startzustand wählen, <strong>Fahrt starten</strong>. Die Engine
-    (<code>src/lib/engine.ts</code>) rechnet die Fahrt live nach dem Modell aus <a href="/docs/02-modell/">docs/02</a>: Zustände = gerichtete Gleisstücke, Übergang δ je nach Eckentyp und Weichenstellung.
+    (<code>src/lib/engine.ts</code>) rechnet die Fahrt live nach dem Modell aus <a href={`${BASE}docs/02-modell/`}>docs/02</a>: Zustände = gerichtete Gleisstücke, Übergang δ je nach Eckentyp und Weichenstellung.
   </p>
 
   <div class="toolbar" id="layout-btns"></div>
@@ -53,8 +54,8 @@ import Base from '../layouts/Base.astro';
     </li>
   </ul>
   <p>
-    Der zugehörige <a href="/zustandsgraph/">Zustandsgraph</a> der Wendeschleife zeigt, warum der Kreis im Gleisplan
-    im Zustandsgraphen „zerrissen“ ist. Sätze und Beweise: <a href="/saetze/">Sätze</a> und <a href="/docs/06-saetze/">docs/06</a>.
+    Der zugehörige <a href={`${BASE}zustandsgraph/`}>Zustandsgraph</a> der Wendeschleife zeigt, warum der Kreis im Gleisplan
+    im Zustandsgraphen „zerrissen“ ist. Sätze und Beweise: <a href={`${BASE}saetze/`}>Sätze</a> und <a href={`${BASE}docs/06-saetze/`}>docs/06</a>.
   </p>
 </Base>
 

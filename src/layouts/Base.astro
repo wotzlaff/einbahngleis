@@ -4,16 +4,17 @@ interface Props {
   description?: string;
 }
 const { title, description } = Astro.props;
+const BASE = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 const path = Astro.url.pathname;
 const nav = [
-  { href: '/', label: 'Start' },
-  { href: '/erklaerung/', label: 'Erklärung' },
-  { href: '/demo/', label: 'Demo' },
-  { href: '/zustandsgraph/', label: 'Zustandsgraph' },
-  { href: '/saetze/', label: 'Sätze' },
-  { href: '/docs/', label: 'Docs' },
+  { href: BASE, label: 'Start' },
+  { href: `${BASE}erklaerung/`, label: 'Erklärung' },
+  { href: `${BASE}demo/`, label: 'Demo' },
+  { href: `${BASE}zustandsgraph/`, label: 'Zustandsgraph' },
+  { href: `${BASE}saetze/`, label: 'Sätze' },
+  { href: `${BASE}docs/`, label: 'Docs' },
 ];
-const isActive = (href: string) => (href === '/' ? path === '/' : path.startsWith(href));
+const isActive = (href: string) => (href === BASE ? path === BASE : path.startsWith(href));
 ---
 <!doctype html>
 <html lang="de">
@@ -25,11 +26,11 @@ const isActive = (href: string) => (href === '/' ? path === '/' : path.startsWit
       name="description"
       content={description ?? 'Topologie von Spielzeugbahnstrecken: Fallen, Weichen, Zustandsgraphen'}
     />
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href={`${BASE}favicon.svg`} type="image/svg+xml" />
   </head>
   <body>
     <header class="site-header">
-      <a class="brand" href="/">
+      <a class="brand" href={BASE}>
         <svg viewBox="0 0 32 32" width="26" height="26" aria-hidden="true">
           <rect width="32" height="32" rx="7" fill="var(--accent)"></rect>
           <path d="M7 25 L16 16 M16 16 L25 7 M16 16 L25 25" stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round"></path>
@@ -48,7 +49,7 @@ const isActive = (href: string) => (href === '/' ? path === '/' : path.startsWit
     </main>
     <footer class="site-footer">
       <p>
-        Topologie von Spielzeugbahnstrecken · Mathematik als Markdown in <a href="/docs/">docs/</a> ·
+        Topologie von Spielzeugbahnstrecken · Mathematik als Markdown in <a href={`${BASE}docs/`}>docs/</a> ·
         visuelle Erklärungen mit <a href="https://astro.build" rel="noopener">Astro</a>
       </p>
     </footer>

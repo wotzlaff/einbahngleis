@@ -52,6 +52,25 @@ interaktiven Visualisierungen. Leitidee: Eine Weiche verbindet niemals ihre beid
   brauchen dafür keine Sonderfälle.
 - **Abhängigkeiten sparsam:** die Seite nutzt kein UI-Framework; neue Packages mit
   Begründung im Commit.
+- **Interne Links:** in `.astro`-Seiten mit
+  `const BASE = import.meta.env.BASE_URL.replace(/\/?$/, '/');` prefixen
+  (`` href={`${BASE}demo/`} ``) – die Site läuft auf GitHub Pages unter
+  `/track-layout/`; Astro prefix nur Assets automatisch. `BASE_URL` hat in Astro 7
+  keinen trailing Slash, daher die `replace`-Normalisierung.
+
+## Deployment (GitHub Pages)
+
+- Workflow `.github/workflows/deploy.yml` läuft bei Push auf `main` (und manuell):
+  `npm ci` → `npm run build` → Artifact `./dist` → `actions/deploy-pages`.
+- `astro.config.mjs` setzt `site: 'https://wotzlaff.github.io'` und
+  `base: '/track-layout'`; Live-URL: <https://wotzlaff.github.io/track-layout/>.
+  Bei Custom Domain oder Repo-Umbenennung beides anpassen.
+- Pages-Quelle im Repo ist „GitHub Actions“ (`build_type=workflow`).
+- Verifizieren nach Push: `gh run watch` (Workflow grün), dann
+  `curl -sI https://wotzlaff.github.io/track-layout/` (HTTP 200) plus Unterseite
+  und Asset unter `/track-layout/_astro/` prüfen.
+- Lokal unter Base testen: `npm run preview` serviert unter `/track-layout/`;
+  `BASE_URL=http://localhost:4321/track-layout/ node scripts/shots.mjs`.
 
 ## Git
 
