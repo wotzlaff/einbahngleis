@@ -1,0 +1,26 @@
+<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Bauregeln · Einbahngleis</title><meta name="description" content="Sieben Faustregeln, aus den Sätzen abgeleitet, damit Teilstrecken nicht zu Fallen werden."><link rel="icon" href="/einbahngleis/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/einbahngleis/_astro/Base.DzKJSHp5.css"></head><body><header class="site-header"><a class="brand" href="/einbahngleis/"><svg viewBox="0 0 32 32" width="26" height="26" aria-hidden="true"><rect width="32" height="32" rx="7" fill="var(--accent)"></rect><path d="M7 25 L16 16 M16 16 L25 7 M16 16 L25 25" stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round"></path><circle cx="16" cy="16" r="2.6" fill="#f2b705"></circle></svg>Einbahngleis</a><nav><a href="/einbahngleis/" class="nav-link">Start</a><a href="/einbahngleis/erklaerung/" class="nav-link">Erklärung</a><a href="/einbahngleis/demo/" class="nav-link">Demo</a><a href="/einbahngleis/zustandsgraph/" class="nav-link">Zustandsgraph</a><a href="/einbahngleis/saetze/" class="nav-link">Sätze</a><a href="/einbahngleis/docs/" class="nav-link active">Docs</a></nav></header><main><article class="prose"><h1 id="bauregeln">Bauregeln</h1>
+<p>Aus den Sätzen in <code>docs/06-saetze.md</code> lassen sich direkte Bauhinweise ableiten:</p>
+<ol>
+<li>
+<p><strong>Jede einfahrbare Teilstrecke braucht einen vorwärts erreichbaren Ausgang.</strong> Sonst ist sie eine Falle (Definition in <code>docs/04-graphentheorie.md</code>). Prüfen: Von jedem Zustand in S gibt es einen gerichteten Pfad nach draußen — mit dem SCC-Werkzeug oder der Demo-Seite (<code>/demo</code>) in linearer Zeit.</p>
+</li>
+<li>
+<p><strong>Wendeschleifen brauchen zwei Weichen oder eine Federweiche.</strong> Eine einzelne starre Weiche reicht nicht: Die Schleife ist dann für jede Stellung eine Falle (Satz 3).</p>
+</li>
+<li>
+<p><strong>Überholgleise paarweise stellen.</strong> Beide Weichen auf denselben Pfad — dann gelingen Hin- und Rückfahrt. Bei Mismatch ist der Zwischenbereich eine Falle (Satz 3).</p>
+</li>
+<li>
+<p><strong>Für Dauerbetrieb: ein befahrbarer Kreis, der auch erreicht wird.</strong> Ein Kreis allein reicht nicht (Ballon, Satz 3); der Kreis muss nach Satz 2 an den Weichen Wurzel + geschalteten Ast benutzen und vom Start aus erreichbar sein (Satz 5).</p>
+</li>
+<li>
+<p><strong>Stichgleise enden am Puffer.</strong> Als Abstellplatz in Ordnung, als Durchfahrtsweg eine Falle (Satz 1).</p>
+</li>
+<li>
+<p><strong>Geometrie mitdenken.</strong> Geschlossene Fahrten brauchen Winkelsumme ±360°; bei festen Bogenwinkeln ist das eine Bedingung an die Stückzahlen (Satz 4) — mit Brio-Bögen (45°) etwa n_L − n_R = ±8.</p>
+</li>
+<li>
+<p><strong>Werkzeug: Zustandsgraph aufmalen.</strong> Knoten = gerichtete Stücke (2|E| Stück), Pfeile = Übergänge; Senken rot, Kreise grün markieren. Fallen findet man mit einem SCC-Algorithmus in linearer Zeit (<code>docs/04-graphentheorie.md</code>) — oder interaktiv auf der Astro-Seite (<code>/zustandsgraph</code>).</p>
+</li>
+</ol>
+</article><nav class="doc-nav"><span><a href="/einbahngleis/docs/06-saetze/">← Sätze</a></span><span><a href="/einbahngleis/docs/">Übersicht</a></span><span><a href="/einbahngleis/docs/08-ausblick/">Ausblick und Verbindungen →</a></span></nav></main><footer class="site-footer"><p>Topologie von Spielzeugbahnstrecken · Mathematik als Markdown in <a href="/einbahngleis/docs/">docs/</a> · visuelle Erklärungen mit <a href="https://astro.build" rel="noopener">Astro</a></p></footer></body></html>

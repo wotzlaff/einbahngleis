@@ -1,0 +1,33 @@
+<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Ausblick und Verbindungen · Einbahngleis</title><meta name="description" content="Transition Systems und Knotentheorie, offene Fragen zu Komplexität und Einbettbarkeit, Quellen zu den System-Maßen."><link rel="icon" href="/einbahngleis/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/einbahngleis/_astro/Base.DzKJSHp5.css"></head><body><header class="site-header"><a class="brand" href="/einbahngleis/"><svg viewBox="0 0 32 32" width="26" height="26" aria-hidden="true"><rect width="32" height="32" rx="7" fill="var(--accent)"></rect><path d="M7 25 L16 16 M16 16 L25 7 M16 16 L25 25" stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round"></path><circle cx="16" cy="16" r="2.6" fill="#f2b705"></circle></svg>Einbahngleis</a><nav><a href="/einbahngleis/" class="nav-link">Start</a><a href="/einbahngleis/erklaerung/" class="nav-link">Erklärung</a><a href="/einbahngleis/demo/" class="nav-link">Demo</a><a href="/einbahngleis/zustandsgraph/" class="nav-link">Zustandsgraph</a><a href="/einbahngleis/saetze/" class="nav-link">Sätze</a><a href="/einbahngleis/docs/" class="nav-link active">Docs</a></nav></header><main><article class="prose"><h1 id="ausblick-und-verbindungen">Ausblick und Verbindungen</h1>
+<h2 id="transition-systems-knotentheorie">Transition Systems (Knotentheorie)</h2>
+<p>Legt man an jeder Ecke eine feste <strong>Transition</strong> fest — eine Paarung der anliegenden Halbkanten —, so zerfällt ein Layout, das nur aus Grad-2- und Grad-4-Ecken besteht, in <strong>disjunkte geschlossene Fahrten</strong>: Man startet auf einer gerichteten Kante, folgt den Paarungen, bis man wieder am Start ankommt; die übrigen Kanten zerlegt man rekursiv ebenso. Das ist exakt die <strong>Circuit Decomposition</strong> eines Transition-Systems auf einem 4-regulären Graphen, wie sie in der Knotentheorie bei Medialgraphen und Tait-Graphen auftaucht.</p>
+<p><strong>Weichen (Grad 3) und Puffer (Grad 1) sind die Defekte</strong> dieses Bildes: An ihnen können Fahrten enden (Senken) oder — bei verstellbaren Weichen — zwischen Kreisen wechseln. Das Fallen-Phänomen ist damit die Frage, wie sich die Circuit Decomposition unter solchen Defekten verhält.</p>
+<h2 id="offene-fragen">Offene Fragen</h2>
+<ol>
+<li><strong>Komplexität des Stellungsproblems:</strong> Bei frei wählbaren Stellungen: Existiert eine Stellung mit unendlicher Fahrt? Ist sie von einem gegebenen Startzustand aus erreichbar? Das sieht nach einem Constraint-Problem über die Kreise aus (Satz 2 liefert die lokalen Bedingungen); eine NP-Vollständigkeit wäre zu prüfen — hier nicht bewiesen.</li>
+<li><strong>Einbettbarkeit:</strong> Welche abstrakten Graphen sind mit gegebenen Stücken (feste Längen, feste Bogenwinkel) überhaupt baubar? Satz 4 liefert eine notwendige Winkelsummen-Bedingung; ob sie zusammen mit den Längen auch hinreichend ist, ist eine Frage der Einbettungstheorie (Rotationssysteme mit Winkelzuweisung).</li>
+<li><strong>Mehrere Züge:</strong> Mit mehreren Zügen auf demselben Layout kommen Kollisionen an Kreuzungen und Weichen hinzu — aus der Topologie wird ein Scheduling-/Ressourcenproblem. Das deterministische Einzelzugmodell aus <code>docs/02-modell.md</code> trägt dann nicht mehr allein.</li>
+</ol>
+<h2 id="quellen-zu-den-system-maßen">Quellen zu den System-Maßen</h2>
+<ul>
+<li>
+<p>Brio-Bögen: 45° pro Stück, acht Bögen pro Vollkreis (woodenrailway.info, „Track Guide“/„Track Math“).</p>
+</li>
+<li>
+<p>Duplo-Bögen: 30° pro Stück, zwölf Bögen pro Vollkreis; Gerade 128 mm (8 Noppen), Bogenradius 256 mm (trackengineer.com, trackplanner.io).</p>
+</li>
+<li>
+<p>Duplo-Weichen: Handhebel; nicht alle auffahrbar, falsches Stellen kann zur Entgleisung führen (duplo-schienen.de, „Einbauregeln für Weichen“).</p>
+</li>
+<li>
+<p>Lego R40-Bögen: 22,5° pro Stück, sechzehn Bögen pro Vollkreis (u. a. transponderings.blog, l-gauge.org).</p>
+</li>
+<li>
+<p>Auffahren gegen die Stellung bei Holzweichen (z. B. Brio) führt typischerweise zur Entgleisung (printedtracks.com, bensch.be).</p>
+</li>
+<li>
+<p>Lesenswert zur Schließbedingung von Kreisen aus festen Stücken: „Is this Duplo train track under too much tension?“ (puzzling.stackexchange.com/questions/122232).</p>
+</li>
+</ul>
+<p>Die vollständigen URLs stehen in der <code>README.md</code>.</p>
+</article><nav class="doc-nav"><span><a href="/einbahngleis/docs/07-bauregeln/">← Bauregeln</a></span><span><a href="/einbahngleis/docs/">Übersicht</a></span><span></span></nav></main><footer class="site-footer"><p>Topologie von Spielzeugbahnstrecken · Mathematik als Markdown in <a href="/einbahngleis/docs/">docs/</a> · visuelle Erklärungen mit <a href="https://astro.build" rel="noopener">Astro</a></p></footer></body></html>

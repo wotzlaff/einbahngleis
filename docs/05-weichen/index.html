@@ -1,0 +1,96 @@
+<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Weichentypen und ihre Übergänge · Einbahngleis</title><meta name="description" content="Starr, Feder, fest verdrahtet: Was ‚stellbar‘ und ‚nicht stellbar‘ im Modell bedeutet."><link rel="icon" href="/einbahngleis/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/einbahngleis/_astro/Base.DzKJSHp5.css"></head><body><header class="site-header"><a class="brand" href="/einbahngleis/"><svg viewBox="0 0 32 32" width="26" height="26" aria-hidden="true"><rect width="32" height="32" rx="7" fill="var(--accent)"></rect><path d="M7 25 L16 16 M16 16 L25 7 M16 16 L25 25" stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round"></path><circle cx="16" cy="16" r="2.6" fill="#f2b705"></circle></svg>Einbahngleis</a><nav><a href="/einbahngleis/" class="nav-link">Start</a><a href="/einbahngleis/erklaerung/" class="nav-link">Erklärung</a><a href="/einbahngleis/demo/" class="nav-link">Demo</a><a href="/einbahngleis/zustandsgraph/" class="nav-link">Zustandsgraph</a><a href="/einbahngleis/saetze/" class="nav-link">Sätze</a><a href="/einbahngleis/docs/" class="nav-link active">Docs</a></nav></header><main><article class="prose"><h1 id="weichentypen-und-ihre-übergänge">Weichentypen und ihre Übergänge</h1>
+<p>Im Modell (<code>docs/02-modell.md</code>) ist eine Weiche vollständig durch ihre <strong>Übergangsfunktion</strong> beschrieben. Die Bauart legt diese Funktion fest.</p>
+<h2 id="anatomie">Anatomie</h2>
+<ul>
+<li><strong>Wurzel A:</strong> der einzelne Anschluss auf der Stammgleis-Seite.</li>
+<li><strong>Äste B, C:</strong> die beiden Anschlüsse auf der Verzweigungsseite.</li>
+<li><strong>Spitzfahrt:</strong> Ankunft von der Wurzel — die Stellung <strong>entscheidet</strong> den Fahrweg.</li>
+<li><strong>Auffahren:</strong> Ankunft von einem Ast — die Äste <strong>vereinigen</strong> sich zur Wurzel; bei falscher Stellung blockiert die Zunge (starr) oder klappt um (Feder).</li>
+</ul>
+<h2 id="die-typen">Die Typen</h2>
+<table>
+<thead>
+<tr>
+<th>Typ</th>
+<th>Von Wurzel A</th>
+<th>Vom geschalteten Ast s</th>
+<th>Vom anderen Ast</th>
+<th>Stellung</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>starr</strong> (Handweiche)</td>
+<td>hinaus über s</td>
+<td>hinaus über A</td>
+<td><strong>Entgleisung</strong></td>
+<td>von Hand, bleibt</td>
+</tr>
+<tr>
+<td><strong>Feder</strong> (auffahrbar)</td>
+<td>hinaus über s</td>
+<td>hinaus über A</td>
+<td>hinaus über A, <strong>Stellung kippt</strong> auf den befahrenen Ast</td>
+<td>kippt beim Auffahren</td>
+</tr>
+<tr>
+<td><strong>Feder, rückstellend</strong></td>
+<td>hinaus über s</td>
+<td>hinaus über A</td>
+<td>hinaus über A, stellt sich danach in Ruhestellung zurück</td>
+<td>Ruhestellung</td>
+</tr>
+<tr>
+<td><strong>fest</strong> („nicht stellbar“)</td>
+<td>hinaus über den fest verdrahteten Ast</td>
+<td>hinaus über A</td>
+<td>Entgleisung (oder der Ast ist ein Blindstummel)</td>
+<td>konstant</td>
+</tr>
+</tbody>
+</table>
+<p>„Stellbar“ heißt im Modell: Der Stellungsvektor s ist eine <strong>Variable</strong>, die man vor oder während der Fahrt ändern kann. „Nicht stellbar“ heißt: s ist eine <strong>Konstante</strong> — die Weiche verhält sich wie eine starre Weiche mit fester Stellung, und man kann sie auch nicht benutzen, um aus einer Falle herauszukommen.</p>
+<p>Welche Spielzeugsysteme welchen Typ verbauen, variiert (bei vielen Holzsystemen à la Brio ist die Handweiche starr; Auffahren gegen die Stellung führt dort typischerweise zur Entgleisung). Für die Mathematik ist nur die Übergangstabelle relevant — alle Sätze in <code>docs/06-saetze.md</code> gelten für jeden Typ; man muss nur die richtige Tabellenzeile benutzen.</p>
+<h2 id="systeme-im-überblick-typische-werte">Systeme im Überblick (typische Werte)</h2>
+<table>
+<thead>
+<tr>
+<th>System</th>
+<th>Bogenwinkel</th>
+<th>Bögen pro Vollkreis</th>
+<th>Gerade</th>
+<th>Bogenradius (Mitte)</th>
+<th>Weiche (typisch)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Brio</strong> (Holz)</td>
+<td>45°</td>
+<td>8</td>
+<td>216 mm</td>
+<td>≈ 110 / 202 mm</td>
+<td>Handhebel, starr; Auffahren gegen die Stellung entgleist typischerweise</td>
+</tr>
+<tr>
+<td><strong>Duplo</strong></td>
+<td>30°</td>
+<td>12</td>
+<td>128 mm (8 Noppen)</td>
+<td>256 mm</td>
+<td>Hebel von Hand; je nach Weiche nicht auffahrbar – falsches Stellen kann entgleisen</td>
+</tr>
+<tr>
+<td><strong>Lego</strong> (R40)</td>
+<td>22,5°</td>
+<td>16</td>
+<td>128 mm (16 Noppen)</td>
+<td>320 mm</td>
+<td>Hebel oder motorisch (Powered Up), starr</td>
+</tr>
+</tbody>
+</table>
+<p>Duplo und Lego haben beide 128-mm-Geraden, aber verschiedene Bogenwinkel (30° vs. 22,5°) – die Systeme sind nicht mischbar, Brio ist ein eigenes Holzsystem. Fürs Modell: Die Duplo-Weiche ist im Regelfall ein <strong>starrer</strong> Typ mit Handhebel – die Wendeschleifen-Falle (Satz 3) gilt also auch dort, und die Winkelsummen-Bedingung (Satz 4) lautet bei Duplo (n_L − n_R) · 30° = ±360°, also n_L − n_R = ±12.</p>
+<h2 id="warum-das-ast-zu-ast-verbot-für-alle-typen-gilt">Warum das Ast-zu-Ast-Verbot für alle Typen gilt</h2>
+<p>In <strong>keiner</strong> Zeile der Tabelle steht ein Übergang von Ast B zu Ast C (oder umgekehrt). Das ist geometrisch klar: Die beiden Äste treffen sich nur an der Zunge, und die Zunge kann immer nur einen der beiden mit der Wurzel verbinden. Wer eine Teilstrecke über den einen Ast betritt und über den anderen verlassen will, braucht dafür <strong>zwei verschiedene Weichen</strong> — oder eine Federweiche, die während der Fahrt umklappt — oder einen Menschen, der umstellt.</p>
+</article><nav class="doc-nav"><span><a href="/einbahngleis/docs/04-graphentheorie/">← Graphentheorie: der Zustandsgraph</a></span><span><a href="/einbahngleis/docs/">Übersicht</a></span><span><a href="/einbahngleis/docs/06-saetze/">Sätze →</a></span></nav></main><footer class="site-footer"><p>Topologie von Spielzeugbahnstrecken · Mathematik als Markdown in <a href="/einbahngleis/docs/">docs/</a> · visuelle Erklärungen mit <a href="https://astro.build" rel="noopener">Astro</a></p></footer></body></html>

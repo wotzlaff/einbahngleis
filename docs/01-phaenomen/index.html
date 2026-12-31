@@ -1,0 +1,35 @@
+<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Das Phänomen: hineinfahren ohne vorwärts herauszukommen · Einbahngleis</title><meta name="description" content="Beobachtungen an Spielzeugbahnen (Brio, Duplo, Lego) und die präzise Frage, die dahintersteht."><link rel="icon" href="/einbahngleis/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/einbahngleis/_astro/Base.DzKJSHp5.css"></head><body><header class="site-header"><a class="brand" href="/einbahngleis/"><svg viewBox="0 0 32 32" width="26" height="26" aria-hidden="true"><rect width="32" height="32" rx="7" fill="var(--accent)"></rect><path d="M7 25 L16 16 M16 16 L25 7 M16 16 L25 25" stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round"></path><circle cx="16" cy="16" r="2.6" fill="#f2b705"></circle></svg>Einbahngleis</a><nav><a href="/einbahngleis/" class="nav-link">Start</a><a href="/einbahngleis/erklaerung/" class="nav-link">Erklärung</a><a href="/einbahngleis/demo/" class="nav-link">Demo</a><a href="/einbahngleis/zustandsgraph/" class="nav-link">Zustandsgraph</a><a href="/einbahngleis/saetze/" class="nav-link">Sätze</a><a href="/einbahngleis/docs/" class="nav-link active">Docs</a></nav></header><main><article class="prose"><h1 id="das-phänomen">Das Phänomen</h1>
+<p>Man baut eine Strecke aus Spielzeuggleisen — Brio, Duplo, Lego, egal welches System. Die Stücke rasten zusammen, die Weichen lassen sich stellen (manche auch nicht). Dann schickt man die Bahn los, <strong>nur vorwärts</strong>, und irgendwann passiert es:</p>
+<blockquote>
+<p>Die Bahn fährt in eine Teilstrecke hinein, und ab diesem Moment führt <strong>kein vorwärts gerichteter Fahrweg mehr aus ihr heraus</strong>. Man muss die Bahn von Hand zurücksetzen, die Weiche während der Fahrt umstellen — oder die Bahn entgleist.</p>
+</blockquote>
+<p>Das passiert erstaunlich regelmäßig, und es liegt nicht am Geschick beim Bauen. Diese Notiz sammelt die Beobachtungen, baut ein Modell und beweist ein paar Sätze dazu.</p>
+<h2 id="vier-typische-situationen">Vier typische Situationen</h2>
+<p><strong>1. Das Stichgleis (Sackgasse).</strong> Ein Abzweig endet im Puffer.</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>                Puffer</span></span>
+<span class="line"><span>                  │</span></span>
+<span class="line"><span>                  │</span></span>
+<span class="line"><span>──●───────────────┘</span></span>
+<span class="line"><span>  Weiche</span></span></code></pre>
+<p>Hinein geht vorwärts problemlos (Weiche entsprechend gestellt), heraus nur rückwärts.</p>
+<p><strong>2. Die Wendeschleife an genau einer Weiche.</strong> Beide Enden der Schleife hängen an derselben Weiche:</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>              ╭──────────────╮</span></span>
+<span class="line"><span>              │              │</span></span>
+<span class="line"><span>──●───────────┤              │</span></span>
+<span class="line"><span>  Weiche      ╰──────────────╯</span></span></code></pre>
+<p>Die Bahn fährt über die Wurzel und einen Ast hinein, umrundet die Schleife und kommt an der Weiche <strong>über den anderen Ast</strong> wieder an. Bei einer starren Weiche entgleist sie dort — bei jeder denkbaren Stellung. Warum, ist der Kern der ganzen Untersuchung: siehe <code>docs/03-einfache-erklaerung.md</code> und Satz 3 in <code>docs/06-saetze.md</code>.</p>
+<p><strong>3. Das Überholgleis mit nicht zusammenpassenden Weichen.</strong> Zwei Weichen, dazwischen zwei parallele Wege. Stellt man die beiden Weichen auf verschiedene Wege, fährt die Bahn in den Zwischenbereich hinein und entgleist an der fernen Weiche.</p>
+<p><strong>4. Die baumartige Anlage ohne Kreis.</strong> Ist die gesamte Anlage kreisfrei, endet <strong>jede</strong> Fahrt irgendwann am Puffer oder an einer falsch gestellten Weiche — spätestens nach endlich vielen Stücken (Satz 1 in <code>docs/06-saetze.md</code>).</p>
+<h2 id="die-präzise-frage">Die präzise Frage</h2>
+<p>Sei S eine Teilstrecke (eine Menge von Gleisstücken). Wann ist S eine <strong>Falle</strong>?</p>
+<ul>
+<li><strong>Lesart A (feste Weichenstellungen):</strong> Die Fahrt, so wie sie bei den aktuellen Stellungen abläuft, verlässt S nach dem Eintritt nie wieder — sie endet in S (Puffer, Entgleisung) oder läuft in S im Kreis.</li>
+<li><strong>Lesart B (über alle Stellungen):</strong> Es gibt keine Weichenstellung und keine Folge von Stellaktionen, mit der die Bahn S vorwärts wieder verlässt.</li>
+</ul>
+<p>Lesart A ist die Beobachtung beim Fahren, Lesart B die Aussage „da kommt man mit keiner Einstellung mehr heraus”. Die Graphentheorie (<code>docs/04-graphentheorie.md</code>) liefert für beide ein Kriterium; die einfache Erklärung (<code>docs/03-einfache-erklaerung.md</code>) zeigt, warum die Fallen so häufig sind.</p>
+<h2 id="die-antwort-in-einem-satz">Die Antwort in einem Satz</h2>
+<blockquote>
+<p>Eine Weiche verbindet <strong>niemals ihre beiden Äste miteinander</strong>, und Vorwärtsfahren ist <strong>deterministisch</strong>: Während der Fahrt gibt es keine Wahl, nur Folge. Wer im Erreichbarkeitsgraphen in einen Bereich einfährt, dessen Ausgänge alle „stromaufwärts” zeigen, kommt vorwärts nie wieder heraus.</p>
+</blockquote>
+<p>Der Rest dieser Notizen macht das präzise: Modell (<code>docs/02-modell.md</code>), einfache Erklärung (<code>docs/03-einfache-erklaerung.md</code>), Graphentheorie (<code>docs/04-graphentheorie.md</code>), Weichentypen (<code>docs/05-weichen.md</code>), Sätze (<code>docs/06-saetze.md</code>), Bauregeln (<code>docs/07-bauregeln.md</code>), Ausblick (<code>docs/08-ausblick.md</code>).</p>
+</article><nav class="doc-nav"><span></span><span><a href="/einbahngleis/docs/">Übersicht</a></span><span><a href="/einbahngleis/docs/02-modell/">Das Modell: Gleisgraph, Zustände, Übergänge →</a></span></nav></main><footer class="site-footer"><p>Topologie von Spielzeugbahnstrecken · Mathematik als Markdown in <a href="/einbahngleis/docs/">docs/</a> · visuelle Erklärungen mit <a href="https://astro.build" rel="noopener">Astro</a></p></footer></body></html>

@@ -1,0 +1,98 @@
+<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Das Modell: Gleisgraph, Zustände, Übergänge · Einbahngleis</title><meta name="description" content="Ein Layout als endlicher Graph mit deterministischem Übergangssystem; daraus folgt: Jede Fahrt endet oder wird schließlich periodisch."><link rel="icon" href="/einbahngleis/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/einbahngleis/_astro/Base.DzKJSHp5.css"></head><body><header class="site-header"><a class="brand" href="/einbahngleis/"><svg viewBox="0 0 32 32" width="26" height="26" aria-hidden="true"><rect width="32" height="32" rx="7" fill="var(--accent)"></rect><path d="M7 25 L16 16 M16 16 L25 7 M16 16 L25 25" stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round"></path><circle cx="16" cy="16" r="2.6" fill="#f2b705"></circle></svg>Einbahngleis</a><nav><a href="/einbahngleis/" class="nav-link">Start</a><a href="/einbahngleis/erklaerung/" class="nav-link">Erklärung</a><a href="/einbahngleis/demo/" class="nav-link">Demo</a><a href="/einbahngleis/zustandsgraph/" class="nav-link">Zustandsgraph</a><a href="/einbahngleis/saetze/" class="nav-link">Sätze</a><a href="/einbahngleis/docs/" class="nav-link active">Docs</a></nav></header><main><article class="prose"><h1 id="das-modell">Das Modell</h1>
+<h2 id="der-gleisgraph">Der Gleisgraph</h2>
+<p>Ein Layout ist ein endlicher Graph G = (V, E):</p>
+<ul>
+<li><strong>Kanten</strong> sind die Gleisstücke (Gerade, Bogen, Weichenzunge, Kreuzung, Puffer …).</li>
+<li><strong>Ecken</strong> sind die Verbindungspunkte, an denen Stückenden aufeinandertreffen. Jede Kante hat zwei <strong>Halbkanten</strong> (Anschlüsse, <em>Ports</em>); der <strong>Grad</strong> einer Ecke ist die Zahl der dort angeschlossenen Halbkanten.</li>
+</ul>
+<p>Die Geometrie (Längen, feste Bogenwinkel, Einbettung in die Ebene) spielt für das Fallen-Phänomen zunächst keine Rolle — sie kommt erst bei der Frage ins Spiel, welche Graphen überhaupt baubar sind (Satz 4 in <code>docs/06-saetze.md</code>). Das Phänomen selbst ist schon auf Graphenebene sichtbar.</p>
+<table>
+<thead>
+<tr>
+<th>Grad</th>
+<th>Bedeutung</th>
+<th>Beispiele</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Puffer / offenes Ende / Ausgang ins „restliche Netz”</td>
+<td>Prellbock, Anlagenskante</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Stoß (zwei Stücke stoßen aneinander)</td>
+<td>Gerade an Bogen</td>
+</tr>
+<tr>
+<td>3</td>
+<td><strong>Weiche</strong>: eine Wurzel A und zwei Äste B, C</td>
+<td>handelsübliche Weiche</td>
+</tr>
+<tr>
+<td>4</td>
+<td><strong>Kreuzung</strong>: die Bahn fährt geradeaus weiter</td>
+<td>Kreuzungsstück</td>
+</tr>
+</tbody>
+</table>
+<h2 id="der-zustand-der-bahn">Der Zustand der Bahn</h2>
+<p>Die Bahn steht auf einer Kante und fährt in eine Richtung. Der <strong>Zustand</strong> ist also eine <em>gerichtete Kante</em> (e, r) mit r ∈ {0, 1}. Bei |E| Stücken gibt es 2|E| Zustände.</p>
+<p>Bei <strong>kippenden</strong> Weichen (Federweichen, die beim Auffahren umspringen) gehört der Stellungsvektor s dazu: Zustand = (e, r, s). Der Zustandsraum bleibt endlich.</p>
+<h2 id="der-übergang-δ">Der Übergang δ</h2>
+<p>Bei fester Weichenstellung ist das Weiterfahren eine <strong>partielle Funktion</strong> δ auf den Zuständen: δ(x) = y heißt „wer in Zustand x an der nächsten Ecke ankommt, fährt in Zustand y weiter”; δ(x) undefiniert heißt „die Fahrt endet hier” (Puffer, Entgleisung, Ausgang).</p>
+<table>
+<thead>
+<tr>
+<th>Ankunft an der Ecke …</th>
+<th>über Anschluss …</th>
+<th>Fortsetzung</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Grad 1 (Puffer/Ausgang)</td>
+<td>beliebig</td>
+<td>keine — Fahrtende</td>
+</tr>
+<tr>
+<td>Grad 2 (Stoß)</td>
+<td>beliebig</td>
+<td>die einzige andere Kante, von der Ecke weg</td>
+</tr>
+<tr>
+<td>Grad 4 (Kreuzung)</td>
+<td>Port p</td>
+<td>die Kante am <strong>gegenüberliegenden</strong> Port (geradeaus)</td>
+</tr>
+<tr>
+<td>Grad 3 (Weiche, Stellung s)</td>
+<td>Wurzel A</td>
+<td>hinaus über Ast s (Spitzfahrt)</td>
+</tr>
+<tr>
+<td>Grad 3 (Weiche, Stellung s)</td>
+<td>Ast s</td>
+<td>hinaus über Wurzel A (Auffahren im geschalteten Ast ist erlaubt)</td>
+</tr>
+<tr>
+<td>Grad 3 (Weiche, Stellung s), <strong>starr</strong></td>
+<td>Ast ≠ s</td>
+<td>keine — <strong>Entgleisung</strong></td>
+</tr>
+<tr>
+<td>Grad 3 (Weiche, Stellung s), <strong>Feder</strong></td>
+<td>Ast ≠ s</td>
+<td>hinaus über Wurzel A, und die Stellung <strong>kippt</strong> auf den befahrenen Ast</td>
+</tr>
+</tbody>
+</table>
+<p>Die entscheidende Zeile ist die vorletzte bzw. letzte: <strong>Von einem Ast zum anderen Ast gibt es bei keiner Weiche einen Übergang.</strong> Die Weiche verbindet immer nur Wurzel ↔ geschalteter Ast.</p>
+<h2 id="die-fahrt">Die Fahrt</h2>
+<p>Eine <strong>Fahrt</strong> ist die Bahn (der Orbit) von δ ab einem Startzustand: x, δ(x), δ²(x), … Bei festen Stellungen ist sie <strong>deterministisch</strong> — während der Fahrt gibt es keine Wahl. (Wer von Hand umstellt, verlässt das deterministische Modell; siehe Bemerkung unten.)</p>
+<p><strong>Satz 0 (Endlichkeit).</strong> <em>Jede Fahrt endet nach endlich vielen Schritten (Puffer, Entgleisung, Ausgang) oder wird schließlich periodisch. Die Periodenlänge ist höchstens die Zahl der Zustände, also ≤ 2|E| (mit Stellungsvektor ≤ 2|E| · 2^#Weichen).</em></p>
+<p><em>Beweis.</em> Der Zustandsraum ist endlich und δ deterministisch. Spätestens nach |Z| + 1 Schritten muss sich ein Zustand wiederholen; ab der ersten Wiederholung wiederholt sich die Folge periodisch. ∎</p>
+<p><strong>Bemerkung (menschliches Eingreifen).</strong> Wer Weichen während der Fahrt von Hand umstellt, macht das System nicht-deterministisch. Dann ist „kann die Bahn S vorwärts verlassen?” eine <strong>Erreichbarkeitsfrage</strong> im erweiterten Graphen, dessen Knoten Paare (Zustand, Stellungsvektor) sind und dessen Bögen „fahren” und „stellen” sind. Das Modell bleibt endlich, die Frage bleibt entscheidbar — sie wird nur Suchproblem statt Simulation.</p>
+<p>Weiter in <code>docs/03-einfache-erklaerung.md</code> (anschaulich) und <code>docs/04-graphentheorie.md</code> (präzise).</p>
+</article><nav class="doc-nav"><span><a href="/einbahngleis/docs/01-phaenomen/">← Das Phänomen: hineinfahren ohne vorwärts herauszukommen</a></span><span><a href="/einbahngleis/docs/">Übersicht</a></span><span><a href="/einbahngleis/docs/03-einfache-erklaerung/">Die einfache Erklärung →</a></span></nav></main><footer class="site-footer"><p>Topologie von Spielzeugbahnstrecken · Mathematik als Markdown in <a href="/einbahngleis/docs/">docs/</a> · visuelle Erklärungen mit <a href="https://astro.build" rel="noopener">Astro</a></p></footer></body></html>

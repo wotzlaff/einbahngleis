@@ -1,0 +1,82 @@
+<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Graphentheorie: der Zustandsgraph · Einbahngleis</title><meta name="description" content="Der Zustandsgraph als funktionaler Graph, seine Senken und Kreise, die SCC-Kondensation als partielle Ordnung — und ein vollständig durchgerechnetes Beispiel."><link rel="icon" href="/einbahngleis/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/einbahngleis/_astro/Base.DzKJSHp5.css"></head><body><header class="site-header"><a class="brand" href="/einbahngleis/"><svg viewBox="0 0 32 32" width="26" height="26" aria-hidden="true"><rect width="32" height="32" rx="7" fill="var(--accent)"></rect><path d="M7 25 L16 16 M16 16 L25 7 M16 16 L25 25" stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round"></path><circle cx="16" cy="16" r="2.6" fill="#f2b705"></circle></svg>Einbahngleis</a><nav><a href="/einbahngleis/" class="nav-link">Start</a><a href="/einbahngleis/erklaerung/" class="nav-link">Erklärung</a><a href="/einbahngleis/demo/" class="nav-link">Demo</a><a href="/einbahngleis/zustandsgraph/" class="nav-link">Zustandsgraph</a><a href="/einbahngleis/saetze/" class="nav-link">Sätze</a><a href="/einbahngleis/docs/" class="nav-link active">Docs</a></nav></header><main><article class="prose"><h1 id="graphentheorie-der-zustandsgraph">Graphentheorie: der Zustandsgraph</h1>
+<h2 id="definition">Definition</h2>
+<p>Zum Layout G und fester Weichenstellung s bauen wir den <strong>Zustandsgraphen</strong> D:</p>
+<ul>
+<li><strong>Knoten:</strong> die 2|E| Zustände (gerichteten Kanten) aus <code>docs/02-modell.md</code>.</li>
+<li><strong>Bögen:</strong> x → y genau dann, wenn δ(x) = y. Dazu kommen <strong>Senken</strong>: Zustände ohne Nachfolger (Puffer, Entgleisung, Ausgang) — wir hängen an sie ein kleines ⊥.</li>
+</ul>
+<p>Weil δ eine (partielle) Funktion ist, hat jeder Knoten <strong>Ausgrad ≤ 1</strong>: D ist ein <strong>funktionaler Graph</strong>.</p>
+<h2 id="struktur-funktionaler-graphen">Struktur funktionaler Graphen</h2>
+<p>Jede Komponente eines funktionalen Graphen hat eine von zwei Formen:</p>
+<ol>
+<li><strong>Rho-Form:</strong> ein gerichteter Kreis, in den Bäume hineinmünden („ρ”, daher auch <em>Pollard-Rho</em>).</li>
+<li><strong>Baum in eine Senke:</strong> alle Pfade enden im ⊥.</li>
+</ol>
+<p>Eine Fahrt ist ein Pfad in D. Sie endet also in einer Senke oder läuft ab einem bestimmten Punkt im Kreis — genau Satz 0 aus <code>docs/02-modell.md</code>, jetzt als Graphenbild.</p>
+<h2 id="senken-kreise-kondensation">Senken, Kreise, Kondensation</h2>
+<ul>
+<li><strong>Senke</strong> = Fahrtende (Puffer, Entgleisung, Ausgang).</li>
+<li><strong>Kreis</strong> in D = Endlosfahrt: Die Bahn umrundet dauerhaft denselben gerichteten Zyklus von Stücken.</li>
+<li><strong>Starke Zusammenhangskomponenten (SCC):</strong> maximale Mengen von Zuständen, die einander gegenseitig erreichen. Innerhalb einer SCC kann die Fahrt hin und her; <strong>zwischen</strong> SCCs gibt es nur Einbahnstraßen.</li>
+<li><strong>Kondensation:</strong> Zieht man jede SCC zu einem Punkt zusammen, entsteht ein <strong>DAG</strong>. Die Fahrt ist ein Pfad in diesem DAG und endet in einer <strong>Senken-SCC</strong> (ein Kreis) oder im ⊥. Das ist der präzise Inhalt von „man fährt nur stromabwärts” (<code>docs/03-einfache-erklaerung.md</code>, Punkt 3).</li>
+</ul>
+<h2 id="fallen-als-abwärts-abgeschlossene-mengen">Fallen als abwärts abgeschlossene Mengen</h2>
+<p>Eine Teilstrecke S ⊆ E heißt <strong>vorwärts abgeschlossen</strong>, wenn kein Bogen in D von einem Zustand aus S zu einem Zustand außerhalb S führt. Dann gilt:</p>
+<blockquote>
+<p><strong>Wer S betritt, verlässt es vorwärts nie wieder.</strong> S ist eine Falle (Lesart A aus <code>docs/01-phaenomen.md</code>).</p>
+</blockquote>
+<p>Allgemeiner: Von einem Zustand x aus ist S <strong>verlassbar</strong> genau dann, wenn es in D einen gerichteten Pfad von x zu einem Zustand außerhalb S gibt. Bei festem s ist die Fahrt deterministisch — dann heißt „verlassbar” einfach: die Fahrt selbst führt hinaus oder nicht. Das „Können” aus Lesart B bekommt man, indem man den Zustandsraum um den Stellungsvektor erweitert (Bemerkung in <code>docs/02-modell.md</code>).</p>
+<h2 id="algorithmik">Algorithmik</h2>
+<ul>
+<li><strong>Eine Fahrt simulieren:</strong> O(|Z|) — einfach δ iterieren und besuchte Zustände markieren.</li>
+<li><strong>Alle Fallen und Endloskreise finden:</strong> SCC-Algorithmus (Tarjan) in O(|Z| + |δ|), also <strong>linear in der Zahl der Gleisstücke</strong>. Senken-SCCs sind die Endloskreise; abwärts abgeschlossene Bereiche sind die Fallen.</li>
+</ul>
+<p>Genau das rechnet die interaktive Demo auf der Astro-Seite (<code>/demo</code> und <code>/zustandsgraph</code>) live im Browser.</p>
+<h2 id="durchgerechnetes-beispiel-die-wendeschleife">Durchgerechnetes Beispiel: die Wendeschleife</h2>
+<p>Das kleinste interessante Layout: ein <strong>Stiel</strong> (Kante a) von einem Ausgang E zur Weiche v, und eine <strong>Schleife</strong> aus zwei Bögen (Kante b rechts, Kante c links) über einen Stoß T zurück zu v. Drei Kanten, also <strong>sechs Zustände</strong>. Die Weiche v hat Wurzel A (Stiel) und Äste B (Kante b) und C (Kante c).</p>
+<p>Übergänge bei <strong>Stellung B, starre Weiche</strong>:</p>
+<table>
+<thead>
+<tr>
+<th>Zustand</th>
+<th>Bedeutung</th>
+<th>δ</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>a→</td>
+<td>Stiel, Richtung Weiche</td>
+<td>b→ (Spitzfahrt A→B)</td>
+</tr>
+<tr>
+<td>b→</td>
+<td>rechter Bogen, von v weg</td>
+<td>c→ (am Stoß T auf die andere Kante)</td>
+</tr>
+<tr>
+<td>c→</td>
+<td>linker Bogen, zur Weiche hin</td>
+<td><strong>⊥ Entgleisung</strong> (Ankunft von Ast C, gestellt auf B)</td>
+</tr>
+<tr>
+<td>←c</td>
+<td>linker Bogen, von v weg</td>
+<td>←b (am Stoß T)</td>
+</tr>
+<tr>
+<td>←b</td>
+<td>rechter Bogen, zur Weiche hin</td>
+<td>←a (Auffahren von B, erlaubt)</td>
+</tr>
+<tr>
+<td>←a</td>
+<td>Stiel, von v weg</td>
+<td><strong>⊥ Ausgang</strong> erreicht</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Beobachtung:</strong> Der Gleisgraph enthält einen Kreis (b + c), aber der Zustandsgraph enthält <strong>keinen einzigen Kreis</strong> — alle sechs Bahnen enden in einer der beiden Senken. Der Kreis ist durch das Ast-zu-Ast-Verbot „richtungsmäßig zerrissen”: Um ihn geschlossen zu umrunden, müsste man an v von Ast B zu Ast C wechseln (oder umgekehrt), und das kann keine Weiche.</p>
+<p>Bei <strong>Stellung C</strong> spiegelt sich das Bild (b ↔ c vertauscht). Bei <strong>Federweiche</strong> kippt v bei der Rückkehr (Ankunft von Ast C bei Stellung B) auf C um, die Bahn fährt über die Wurzel A hinaus zum Ausgang — und die nächste Fahrt umrundet die Schleife in der anderen Richtung.</p>
+<p>Das Bild dazu (interaktiv, Stellung umschaltbar) steht auf der Seite <code>/zustandsgraph</code> der Astro-Seite.</p>
+</article><nav class="doc-nav"><span><a href="/einbahngleis/docs/03-einfache-erklaerung/">← Die einfache Erklärung</a></span><span><a href="/einbahngleis/docs/">Übersicht</a></span><span><a href="/einbahngleis/docs/05-weichen/">Weichentypen und ihre Übergänge →</a></span></nav></main><footer class="site-footer"><p>Topologie von Spielzeugbahnstrecken · Mathematik als Markdown in <a href="/einbahngleis/docs/">docs/</a> · visuelle Erklärungen mit <a href="https://astro.build" rel="noopener">Astro</a></p></footer></body></html>

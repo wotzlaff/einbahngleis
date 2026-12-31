@@ -1,0 +1,31 @@
+<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Die einfache Erklärung · Einbahngleis</title><meta name="description" content="Vier Punkte, die das Fallen-Phänomen ohne schwere Graphentheorie erklären: Determinismus, Ast-zu-Ast-Verbot, nur stromabwärts fahren."><link rel="icon" href="/einbahngleis/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/einbahngleis/_astro/Base.DzKJSHp5.css"></head><body><header class="site-header"><a class="brand" href="/einbahngleis/"><svg viewBox="0 0 32 32" width="26" height="26" aria-hidden="true"><rect width="32" height="32" rx="7" fill="var(--accent)"></rect><path d="M7 25 L16 16 M16 16 L25 7 M16 16 L25 25" stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round"></path><circle cx="16" cy="16" r="2.6" fill="#f2b705"></circle></svg>Einbahngleis</a><nav><a href="/einbahngleis/" class="nav-link">Start</a><a href="/einbahngleis/erklaerung/" class="nav-link">Erklärung</a><a href="/einbahngleis/demo/" class="nav-link">Demo</a><a href="/einbahngleis/zustandsgraph/" class="nav-link">Zustandsgraph</a><a href="/einbahngleis/saetze/" class="nav-link">Sätze</a><a href="/einbahngleis/docs/" class="nav-link active">Docs</a></nav></header><main><article class="prose"><h1 id="die-einfache-erklärung">Die einfache Erklärung</h1>
+<p>Graphentheorie ist nötig, um es <strong>präzise</strong> zu machen — zum <strong>Verstehen</strong> reichen vier Beobachtungen.</p>
+<h2 id="1-vorwärtsfahren-ist-deterministisch">1. Vorwärtsfahren ist deterministisch</h2>
+<p>Während der Fahrt gibt es keine Wahl. An jeder Ecke gibt es genau eine Fortsetzung — oder keine. Die „Wahl” wurde längst getroffen, nämlich beim <strong>Stellen der Weichen vor der Fahrt</strong>. „Ich kann nicht mehr herausfahren” heißt deshalb zunächst ganz unspektakulär: <em>Die eingestellte Fahrstraße führt nicht hinaus.</em> Die Bahn folgt einer Einbahnstraße, die man selbst gelegt hat.</p>
+<h2 id="2-die-weiche-verbindet-niemals-ast-mit-ast">2. Die Weiche verbindet niemals Ast mit Ast</h2>
+<p>Eine Weiche hat eine <strong>Wurzel</strong> A (der einzelne Anschluss auf der Stammgleis-Seite) und zwei <strong>Äste</strong> B und C (die Verzweigungsseite). In jeder Stellung verbindet sie genau <strong>Wurzel ↔ geschalteter Ast</strong>:</p>
+<ul>
+<li>von der Wurzel kommend (Spitzfahrt): hinaus über den geschalteten Ast;</li>
+<li>vom geschalteten Ast kommend (Auffahren): hinaus über die Wurzel;</li>
+<li>vom <strong>anderen</strong> Ast kommend: <strong>nichts</strong> — bei starren Weichen entgleist die Bahn, bei Federweichen klappt die Weiche um.</li>
+</ul>
+<p><strong>Ast ↔ Ast existiert nie.</strong> Wer über Ast B in eine Teilstrecke hineinfährt und über Ast C wieder hinaus will, scheitert an <em>jeder denkbaren Weichenstellung</em>. Das ist der ganze Trick der Wendeschleifen-Falle: hinein über B, zurück über C — die Tür steht auf der falschen Seite, egal wie man stellt.</p>
+<h2 id="3-man-fährt-nur-stromabwärts">3. Man fährt nur stromabwärts</h2>
+<p>„Vorwärts erreichbar” ist eine gerichtete Beziehung. Fasst man Zustände, die einander gegenseitig erreichen (Kreise), zu einem einzigen Punkt zusammen, bleibt eine <strong>partielle Ordnung</strong> übrig: ein gerichteter azyklischer Graph (DAG). Die Fahrt ist ein Pfad darin — und Pfade in einem DAG können nur <strong>bergab</strong> laufen, nie zurück bergauf.</p>
+<p>Eine Teilstrecke ist eine Falle, wenn ihre Ausgänge im Gefälle <strong>bergauf</strong> lägen: Man kann hinein-, aber nicht hinausfahren. Nicht, weil die Gleise das nicht hergäben — sondern weil die <em>Richtung</em> fehlt.</p>
+<h2 id="4-die-standardfallen-sind-genau-das">4. Die Standardfallen sind genau das</h2>
+<ul>
+<li><strong>Stichgleis:</strong> Der einzige Ausgang ist ein Puffer — eine Senke. Hinein vorwärts, heraus nur rückwärts.</li>
+<li><strong>Wendeschleife an einer Weiche:</strong> Hinein über Ast B (Spitzfahrt), Rückkehr über Ast C — Ast zu Ast, verboten (Punkt 2). Für <strong>jede</strong> Stellung eine Falle.</li>
+<li><strong>Überholgleis mit Mismatch:</strong> Die Ausfahrtsweiche steht auf dem anderen Pfad — Auffahren gegen die Stellung, Entgleisung an der fernen Weiche.</li>
+<li><strong>Baum ohne Kreis:</strong> Jeder Weg endet an einem Blatt (Puffer) — Satz 1 in <code>docs/06-saetze.md</code>.</li>
+</ul>
+<h2 id="was-hilft">Was hilft</h2>
+<ul>
+<li><strong>Federweiche</strong> statt starrer Weiche: Das Auffahren vom falschen Ast klappt die Weiche um, die Bahn kommt über die Wurzel heraus (und wechselt dabei die Richtung).</li>
+<li><strong>Zweite Weiche:</strong> Wendeschleifen und Überholgleise mit zwei Weichen haben Stellungen, bei denen Hin- und Rückfahrt gelingen.</li>
+<li><strong>Von Hand umstellen</strong>, während die Bahn in der Schleife ist.</li>
+<li><strong>Kreis einplanen:</strong> Ohne Kreis im Gleisgraphen endet jede Fahrt am Puffer.</li>
+</ul>
+<p>Präzise wird das in <code>docs/04-graphentheorie.md</code> (Zustandsgraph, Senken, Kondensation) und <code>docs/06-saetze.md</code> (Sätze mit Beweisen).</p>
+</article><nav class="doc-nav"><span><a href="/einbahngleis/docs/02-modell/">← Das Modell: Gleisgraph, Zustände, Übergänge</a></span><span><a href="/einbahngleis/docs/">Übersicht</a></span><span><a href="/einbahngleis/docs/04-graphentheorie/">Graphentheorie: der Zustandsgraph →</a></span></nav></main><footer class="site-footer"><p>Topologie von Spielzeugbahnstrecken · Mathematik als Markdown in <a href="/einbahngleis/docs/">docs/</a> · visuelle Erklärungen mit <a href="https://astro.build" rel="noopener">Astro</a></p></footer></body></html>
